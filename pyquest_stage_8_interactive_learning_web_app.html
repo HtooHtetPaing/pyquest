@@ -1,0 +1,3124 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyQuest Stage 8 — Computing &amp; Python Mastery</title>
+
+  <!-- Fonts: Inter (UI), Noto Sans Myanmar (Burmese legibility), JetBrains Mono (Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Professional Vector Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    code, pre, textarea.code-editor {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 3D Flashcard Flip Animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.6);
+    }
+
+    /* Fade-in animation for views */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden">
+
+  <!-- ====================================================================== -->
+  <!-- AUTH / CONNECTION SCREEN                                               -->
+  <!-- ====================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative">
+    <!-- Background Decorative Glow (Indigo / Violet / Sky only — Zero Green) -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-500/15 dark:bg-indigo-600/20 blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-violet-500/15 dark:bg-violet-600/20 blur-3xl"></div>
+    </div>
+
+    <!-- Top Right Theme Toggle on Auth Screen -->
+    <button onclick="toggleTheme()" class="fixed top-4 right-4 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-500 transition shadow-sm" aria-label="Toggle Theme">
+      <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+      <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+    </button>
+
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-6 sm:p-8 animate-view">
+      <!-- Logo & Header -->
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+          <i data-lucide="terminal" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">PyQuest Stage 8</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Cambridge Computing &amp; Python Mastery Lab</p>
+        </div>
+      </div>
+
+      <!-- PIN Login Form -->
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label for="input-pin" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            Access PIN
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input
+              id="input-pin"
+              type="password"
+              inputmode="numeric"
+              placeholder="Student: 1234  |  Teacher: 9999"
+              required
+              class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm"
+            />
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+            ကျောင်းသား PIN (1234) သို့မဟုတ် ဆရာ PIN (9999) ရိုက်ထည့်ပါ။
+          </p>
+        </div>
+
+        <!-- Collapsible GAS Backend URL Config -->
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3">
+          <button type="button" onclick="toggleApiConfig()" class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span class="flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4 text-indigo-500"></i>
+              Google Apps Script API URL
+            </span>
+            <i id="api-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+          </button>
+          <div id="api-config-panel" class="hidden mt-3 space-y-2">
+            <input
+              id="input-gas-url"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              GAS Web App URL ထည့်ထားရင် Google Sheets နဲ့ 24/7 တိုက်ရိုက် Sync ဖြစ်မယ်။ ဗလာထားရင် Local Demo Mode နဲ့ ချက်ချင်းစမ်းသုံးလို့ရတယ်။
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="btn-login"
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2"
+        >
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Sign In &amp; Launch</span>
+        </button>
+      </form>
+
+      <!-- Instant Demo Shortcuts -->
+      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 text-center mb-3">
+          Quick Preview (Local Mode — No Server Required)
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="quickDemoLogin('student')" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition">
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-500"></i>
+            <span>Student Demo</span>
+          </button>
+          <button onclick="quickDemoLogin('teacher')" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-violet-500 dark:hover:border-violet-500 bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition">
+            <i data-lucide="shield-check" class="w-4 h-4 text-violet-500"></i>
+            <span>Teacher Demo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN APPLICATION SHELL                                                 -->
+  <!-- ====================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Backdrop for Slide-over Sidebar -->
+    <div id="sidebar-backdrop" onclick="closeMobileMenu()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- Brand Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+            <i data-lucide="terminal" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div id="sidebar-app-title" class="font-bold text-sm tracking-tight text-slate-900 dark:text-white leading-tight">PyQuest Stage 8</div>
+            <div id="sidebar-role-badge" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">Student Edition</div>
+          </div>
+        </div>
+        <button onclick="closeMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close Menu">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mini Gamification Card -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+              <i data-lucide="award" class="w-4 h-4"></i>
+              <span id="mini-rank">Code Explorer</span>
+            </span>
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Lvl <span id="mini-level">1</span></span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="mini-xp-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500" style="width: 10%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span><strong id="mini-xp" class="text-slate-800 dark:text-slate-200">0</strong> XP</span>
+            <span class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+              <span id="mini-streak">0</span>d streak
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1">
+        <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-nav="lessons" onclick="navigate('lessons')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Lessons &amp; Python Lab</span>
+        </button>
+        <button data-nav="flashcards" onclick="navigate('flashcards')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>Flashcards</span>
+        </button>
+        <button data-nav="practice" onclick="navigate('practice')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="target" class="w-4 h-4"></i>
+          <span class="flex-1 text-left">Adaptive Practice</span>
+          <span id="weak-count-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">0</span>
+        </button>
+        <button data-nav="weekly" onclick="navigate('weekly')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+          <span class="flex-1 text-left">Weekly Quizzes</span>
+          <span id="pending-quiz-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">0</span>
+        </button>
+
+        <!-- Teacher Only Link -->
+        <div id="teacher-nav-section" class="hidden pt-3 mt-3 border-t border-slate-200 dark:border-slate-800">
+          <div class="px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Instructor Tools</div>
+          <button data-nav="teacher" onclick="navigate('teacher')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+            <span>Teacher Portal</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom Controls -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <!-- Connection Status -->
+        <div id="sync-status-box" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
+          <span class="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-sky-500"></span>
+            <span id="sync-label">Local Demo</span>
+          </span>
+          <button onclick="manualSync()" title="Refresh Data" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="toggleTheme()" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-500 transition">
+            <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden"></i>
+            <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block"></i>
+            <span class="dark:hidden">Dark</span>
+            <span class="hidden dark:inline">Light</span>
+          </button>
+          <button onclick="logout()" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar (Mobile + Classroom Mode Controls) -->
+      <header class="sticky top-0 z-30 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="openMobileMenu()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300" aria-label="Open Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <h2 id="topbar-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Dashboard</h2>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Classroom Mode Toggle (Great for Screen Sharing while Teaching) -->
+          <button id="btn-classroom-mode" onclick="toggleClassroomMode()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-indigo-500 transition" title="Hide sidebar for full-screen teaching">
+            <i data-lucide="presentation" class="w-4 h-4 text-indigo-500"></i>
+            <span id="classroom-mode-label">Classroom Mode</span>
+          </button>
+
+          <!-- Mobile XP Pill -->
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            <span id="topbar-xp">0 XP</span>
+          </div>
+
+          <!-- Quick Theme Toggle on Topbar -->
+          <button onclick="toggleTheme()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-500 transition" aria-label="Switch Theme">
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Content -->
+      <main id="main-view" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        <!-- Rendered dynamically by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- CUSTOM PYTHON INPUT MODAL (REPLACES BROWSER PROMPT)                    -->
+  <!-- ====================================================================== -->
+  <div id="py-input-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6">
+      <div class="flex items-center gap-2.5 mb-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+          <i data-lucide="keyboard" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Python input() Required</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Program မှ Data တောင်းနေပါသည်</p>
+        </div>
+      </div>
+      <p id="py-input-prompt-text" class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800"></p>
+      <input id="py-input-field" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4" placeholder="Type your input here..." />
+      <div class="flex justify-end gap-2">
+        <button onclick="resolvePyInput(null)" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300">Cancel</button>
+        <button onclick="resolvePyInput(document.getElementById('py-input-field').value)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Submit Input</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                           -->
+  <!-- ====================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ====================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                 -->
+  <!-- ====================================================================== -->
+  <script>
+    /**
+     * ========================================================================
+     * CONFIGURATION — PASTE YOUR GAS WEB APP URL HERE BEFORE GITHUB PUSH
+     * ========================================================================
+     * Once you deploy Code.gs, paste the URL below so your student never has
+     * to type the URL manually. Example:
+     * const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+     */
+    const DEFAULT_GAS_URL = '';
+
+    // ========================================================================
+    // APPLICATION STATE & STORAGE KEYS
+    // ========================================================================
+    const STORAGE_KEYS = {
+      THEME: 'pyquest_theme_v1',
+      GAS_URL: 'pyquest_gas_url_v1',
+      PIN: 'pyquest_pin_v1',
+      LOCAL_DB: 'pyquest_local_db_v1',
+      PENDING_SYNC: 'pyquest_pending_sync_v1'
+    };
+
+    const state = {
+      mode: 'demo', // 'live' (GAS connected) or 'demo' (LocalStorage)
+      gasUrl: '',
+      pin: '',
+      role: 'student', // 'student' | 'teacher'
+      appTitle: 'PyQuest Stage 8',
+      activeView: 'dashboard',
+      classroomMode: false,
+
+      // Core Data
+      profile: {
+        student_name: 'Student',
+        xp: 120,
+        level: 1,
+        rank_title: 'Code Explorer',
+        streak_days: 2,
+        last_active_date: new Date().toISOString().slice(0, 10),
+        completed_lessons: ['M0-L1'],
+        mastered_cards: ['FC01', 'FC02'],
+        badges: ['First Step']
+      },
+      lessons: [],
+      flashcards: [],
+      questions: [],
+      weeklyQuizzes: [],
+      mastery: [],
+      submissions: [],
+
+      // View-specific UI state
+      selectedLessonId: 'M0-L1',
+      lessonFilter: 'ALL',
+      fcModuleFilter: 'ALL',
+      fcIndex: 0,
+      fcFlipped: false,
+      fcSessionReviewed: 0,
+      fcSessionMastered: new Set(),
+
+      // Practice & Quiz Session State
+      quizSession: null, // { mode: 'practice'|'weekly', quizId, title, questions: [], idx: 0, attempts: [], checked: false, showHint: false }
+
+      // Teacher Portal Active Sub-Tab
+      teacherTab: 'radar', // 'radar' | 'quiz_builder' | 'add_question' | 'add_lesson' | 'submissions'
+
+      // Interactive Diagram States
+      diagramState: {
+        varName: 'score',
+        varVal: '10',
+        searchStep: -1,
+        searchTarget: 'mouse',
+        boolA: true,
+        boolB: false,
+        boolOp: 'AND',
+        branchInput: 65,
+        loopStep: 1
+      }
+    };
+
+    // Pyodide Runtime Singleton
+    let pyodideInstance = null;
+    let pyodideLoading = false;
+    let pyInputResolver = null;
+
+    // ========================================================================
+    // INITIALIZATION & THEME MANAGEMENT (LIGHT / DARK)
+    // ========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+
+      // Pre-fill saved or default GAS URL
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL;
+      if (savedUrl) {
+        document.getElementById('input-gas-url').value = savedUrl;
+      }
+
+      // Keyboard enter on Python Input Modal
+      document.getElementById('py-input-field').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          resolvePyInput(e.target.value);
+        }
+      });
+
+      refreshIcons();
+    });
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      refreshIcons();
+    }
+
+    function refreshIcons() {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleApiConfig() {
+      const panel = document.getElementById('api-config-panel');
+      const chev = document.getElementById('api-chevron');
+      panel.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    }
+
+    function openMobileMenu() {
+      document.getElementById('app-sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('app-sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+
+    function toggleClassroomMode() {
+      state.classroomMode = !state.classroomMode;
+      const sidebar = document.getElementById('app-sidebar');
+      const label = document.getElementById('classroom-mode-label');
+      if (state.classroomMode) {
+        sidebar.classList.add('lg:hidden');
+        label.textContent = 'Exit Classroom Mode';
+        showToast('Classroom Mode enabled — distraction-free view for screen sharing.', 'info');
+      } else {
+        sidebar.classList.remove('lg:hidden');
+        label.textContent = 'Classroom Mode';
+      }
+    }
+
+    // ========================================================================
+    // TOAST NOTIFICATION SYSTEM (NO ALERT / CONFIRM)
+    // ========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      // Strictly NO green: Sky for success, Indigo for info, Amber for warning, Rose for error
+      const palette = {
+        success: 'bg-sky-600 text-white border-sky-500',
+        info: 'bg-indigo-600 text-white border-indigo-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const iconMap = {
+        success: 'check-circle-2',
+        info: 'info',
+        warning: 'alert-triangle',
+        error: 'x-circle'
+      };
+
+      toast.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium animate-view ${palette[type] || palette.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${iconMap[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <span class="leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      refreshIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3600);
+    }
+
+    // ========================================================================
+    // AUTHENTICATION & GAS API CLIENT (CORS-SAFE + OFFLINE RETRY QUEUE)
+    // ========================================================================
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const pin = document.getElementById('input-pin').value.trim();
+      const gasUrl = document.getElementById('input-gas-url').value.trim() || DEFAULT_GAS_URL;
+      const btn = document.getElementById('btn-login');
+
+      if (!pin) return;
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Connecting...</span>`;
+      refreshIcons();
+
+      try {
+        if (gasUrl) {
+          // Live GAS Bootstrap
+          const url = `${gasUrl}?action=bootstrap&pin=${encodeURIComponent(pin)}`;
+          const res = await fetch(url);
+          const json = await res.json();
+
+          if (!json.ok) {
+            showToast(json.message || 'Invalid PIN or Server Error', 'error');
+            return;
+          }
+
+          state.mode = 'live';
+          state.gasUrl = gasUrl;
+          state.pin = pin;
+          state.role = json.role || 'student';
+          state.appTitle = json.appTitle || 'PyQuest Stage 8';
+          state.profile = json.profile || state.profile;
+          state.lessons = json.lessons || [];
+          state.flashcards = json.flashcards || [];
+          state.questions = json.questions || [];
+          state.weeklyQuizzes = json.weeklyQuizzes || [];
+          state.mastery = json.mastery || [];
+          state.submissions = json.submissions || [];
+
+          localStorage.setItem(STORAGE_KEYS.GAS_URL, gasUrl);
+          localStorage.setItem(STORAGE_KEYS.PIN, pin);
+
+          enterApp();
+          showToast('Connected to Google Sheets 24/7 Live Database!', 'success');
+          flushPendingSyncQueue();
+        } else {
+          // Local Demo Mode based on PIN
+          if (pin === '9999') {
+            quickDemoLogin('teacher');
+          } else if (pin === '1234') {
+            quickDemoLogin('student');
+          } else {
+            showToast('Local Demo PINs: 1234 (Student) or 9999 (Teacher)', 'warning');
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Network error connecting to GAS URL. Switching to Local Demo or check deployment.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Sign In &amp; Launch</span>`;
+        refreshIcons();
+      }
+    }
+
+    function quickDemoLogin(role) {
+      state.mode = 'demo';
+      state.role = role;
+      state.pin = role === 'teacher' ? '9999' : '1234';
+      loadOrInitLocalDemoData();
+      enterApp();
+      showToast(`Launched in ${role === 'teacher' ? 'Teacher' : 'Student'} Local Demo Mode`, 'info');
+    }
+
+    function enterApp() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      document.getElementById('sidebar-app-title').textContent = state.appTitle;
+      document.getElementById('sidebar-role-badge').textContent = state.role === 'teacher' ? 'Instructor Portal' : 'Student Edition';
+      document.getElementById('teacher-nav-section').classList.toggle('hidden', state.role !== 'teacher');
+
+      const syncDot = document.getElementById('sync-dot');
+      const syncLabel = document.getElementById('sync-label');
+      if (state.mode === 'live') {
+        syncDot.className = 'w-2 h-2 rounded-full bg-indigo-500';
+        syncLabel.textContent = 'Google Sheets Live';
+      } else {
+        syncDot.className = 'w-2 h-2 rounded-full bg-sky-500';
+        syncLabel.textContent = 'Local Demo Mode';
+      }
+
+      if (state.lessons.length > 0 && !state.lessons.find(l => l.lesson_id === state.selectedLessonId)) {
+        state.selectedLessonId = state.lessons[0].lesson_id;
+      }
+
+      updateHeaderAndBadges();
+      navigate(state.role === 'teacher' ? 'teacher' : 'dashboard');
+    }
+
+    function logout() {
+      state.quizSession = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('input-pin').value = '';
+      closeMobileMenu();
+    }
+
+    /**
+     * CORS-safe POST helper for GAS Backend (uses text/plain to bypass preflight).
+     * Automatically queues to localStorage if offline.
+     */
+    async function postToBackend(action, data) {
+      if (state.mode !== 'live' || !state.gasUrl) {
+        saveLocalDemoData();
+        return { ok: true, local: true };
+      }
+
+      try {
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, pin: state.pin, data })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast(json.message || 'Sync error', 'error');
+        }
+        return json;
+      } catch (err) {
+        // Offline Retry Queue
+        const queue = JSON.parse(localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) || '[]');
+        queue.push({ action, data, queuedAt: new Date().toISOString() });
+        localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, JSON.stringify(queue));
+        showToast('Offline detected — progress saved locally and queued for auto-sync.', 'warning');
+        return { ok: false, queued: true };
+      }
+    }
+
+    async function flushPendingSyncQueue() {
+      if (state.mode !== 'live') return;
+      const queue = JSON.parse(localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) || '[]');
+      if (queue.length === 0) return;
+
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          const res = await fetch(state.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: item.action, pin: state.pin, data: item.data })
+          });
+          const json = await res.json();
+          if (!json.ok) remaining.push(item);
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, JSON.stringify(remaining));
+      if (remaining.length === 0) {
+        showToast('Synced offline progress to Google Sheets!', 'success');
+      }
+    }
+
+    async function manualSync() {
+      if (state.mode !== 'live') {
+        showToast('Running in Local Demo Mode. Add your GAS URL on login to sync with Google Sheets.', 'info');
+        return;
+      }
+      showToast('Refreshing data from Google Sheets...', 'info');
+      try {
+        await flushPendingSyncQueue();
+        const url = `${state.gasUrl}?action=bootstrap&pin=${encodeURIComponent(state.pin)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.ok) {
+          state.profile = json.profile;
+          state.lessons = json.lessons;
+          state.flashcards = json.flashcards;
+          state.questions = json.questions;
+          state.weeklyQuizzes = json.weeklyQuizzes;
+          state.mastery = json.mastery;
+          state.submissions = json.submissions;
+          updateHeaderAndBadges();
+          renderActiveView();
+          showToast('Data synced cleanly!', 'success');
+        }
+      } catch (e) {
+        showToast('Could not reach GAS server. Check internet connection.', 'error');
+      }
+    }
+
+    // ========================================================================
+    // NAVIGATION & HEADER UPDATES
+    // ========================================================================
+    function navigate(view) {
+      state.activeView = view;
+      closeMobileMenu();
+
+      const titles = {
+        dashboard: 'Dashboard & Gamification',
+        lessons: 'Interactive Lessons & Python Lab',
+        flashcards: 'Key Terms Flashcards',
+        practice: 'Adaptive Mistake-Driven Practice',
+        weekly: 'Weekly Assigned Quizzes',
+        teacher: 'Teacher Portal & Analytics'
+      };
+      document.getElementById('topbar-title').textContent = titles[view] || 'PyQuest Stage 8';
+
+      // Highlight active sidebar button
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === view;
+        if (isActive) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-md shadow-indigo-500/20 transition';
+        } else {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition';
+        }
+      });
+
+      renderActiveView();
+    }
+
+    function updateHeaderAndBadges() {
+      const p = state.profile;
+      const xpInLevel = p.xp % 200;
+      const pct = Math.min(100, Math.round((xpInLevel / 200) * 100));
+
+      document.getElementById('mini-rank').textContent = p.rank_title || 'Code Explorer';
+      document.getElementById('mini-level').textContent = p.level || 1;
+      document.getElementById('mini-xp').textContent = p.xp || 0;
+      document.getElementById('mini-streak').textContent = p.streak_days || 0;
+      document.getElementById('mini-xp-bar').style.width = `${Math.max(6, pct)}%`;
+      document.getElementById('topbar-xp').textContent = `${p.xp || 0} XP`;
+
+      // Weak patterns badge
+      const weakCount = state.mastery.filter(m => m.status === 'Needs Practice').length;
+      const weakBadge = document.getElementById('weak-count-badge');
+      if (weakCount > 0) {
+        weakBadge.textContent = weakCount;
+        weakBadge.classList.remove('hidden');
+      } else {
+        weakBadge.classList.add('hidden');
+      }
+
+      // Pending weekly quizzes badge
+      const submittedIds = new Set(state.submissions.map(s => String(s.quiz_id)));
+      const pendingCount = state.weeklyQuizzes.filter(q => q.status === 'Active' && !submittedIds.has(String(q.quiz_id))).length;
+      const pendingBadge = document.getElementById('pending-quiz-badge');
+      if (pendingCount > 0) {
+        pendingBadge.textContent = pendingCount;
+        pendingBadge.classList.remove('hidden');
+      } else {
+        pendingBadge.classList.add('hidden');
+      }
+    }
+
+    function renderActiveView() {
+      const container = document.getElementById('main-view');
+      container.innerHTML = '';
+
+      if (state.activeView === 'dashboard') renderDashboard(container);
+      else if (state.activeView === 'lessons') renderLessonsView(container);
+      else if (state.activeView === 'flashcards') renderFlashcardsView(container);
+      else if (state.activeView === 'practice') renderPracticeView(container);
+      else if (state.activeView === 'weekly') renderWeeklyView(container);
+      else if (state.activeView === 'teacher') renderTeacherView(container);
+
+      refreshIcons();
+    }
+
+    // ========================================================================
+    // VIEW 1: DASHBOARD (GAMIFICATION, WEAK SPOTS, WEEKLY QUESTS)
+    // ========================================================================
+    function renderDashboard(container) {
+      const p = state.profile;
+      const completedCount = (p.completed_lessons || []).length;
+      const totalLessons = state.lessons.length || 1;
+      const lessonPct = Math.round((completedCount / totalLessons) * 100);
+      const xpToNext = 200 - (p.xp % 200);
+
+      const weakPatterns = state.mastery.filter(m => m.status === 'Needs Practice');
+      const masteredPatterns = state.mastery.filter(m => m.status === 'Mastered');
+      const submittedIds = new Set(state.submissions.map(s => String(s.quiz_id)));
+      const activeQuizzes = state.weeklyQuizzes.filter(q => q.status === 'Active');
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-view">
+          <!-- Hero Gamification Banner -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 text-white p-6 sm:p-8 shadow-xl shadow-indigo-500/20">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                  <span>Level ${p.level} — ${escapeHtml(p.rank_title)}</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ready to build your Python skills?</h1>
+                <p class="text-sm text-indigo-100 max-w-xl leading-relaxed">
+                  Cambridge Lower Secondary Computing Stage 8 သင်ခန်းစာတွေနဲ့ Python Coding ကို အဆင့်လိုက် လေ့ကျင့်ပြီး Level တက်လိုက်ပါ။
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-3 shrink-0">
+                <button onclick="navigate('lessons')" class="px-5 py-3 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition shadow-md flex items-center gap-2">
+                  <i data-lucide="play-circle" class="w-4 h-4"></i>
+                  <span>Continue Learning</span>
+                </button>
+                <button onclick="navigate('practice')" class="px-5 py-3 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/25 text-white font-bold text-sm transition flex items-center gap-2">
+                  <i data-lucide="target" class="w-4 h-4"></i>
+                  <span>Smart Practice</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Stats Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total XP</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <i data-lucide="zap" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900 dark:text-white">${p.xp}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">${xpToNext} XP to Level ${p.level + 1}</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Daily Streak</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <i data-lucide="flame" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900 dark:text-white">${p.streak_days} <span class="text-sm font-semibold text-slate-400">days</span></div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Keep practicing daily</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Lessons Done</span>
+                <div class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                  <i data-lucide="book-check" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900 dark:text-white">${completedCount}<span class="text-sm font-semibold text-slate-400"> / ${totalLessons}</span></div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-2 overflow-hidden">
+                <div class="h-full bg-sky-500 rounded-full" style="width:${lessonPct}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Mastered Patterns</span>
+                <div class="w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                  <i data-lucide="trophy" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900 dark:text-white">${masteredPatterns.length}</div>
+              <div class="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1">${weakPatterns.length} patterns need focus</div>
+            </div>
+          </div>
+
+          <!-- Two Column Section: Weekly Quests + Adaptive Weak-Spot Radar -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Weekly Quizzes -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-sm text-slate-900 dark:text-white">Weekly Quests</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Submit before deadline for 2x XP</p>
+                  </div>
+                </div>
+                <button onclick="navigate('weekly')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">View All</button>
+              </div>
+
+              <div class="space-y-3 flex-1">
+                ${activeQuizzes.length === 0 ? `
+                  <div class="text-center py-8 text-xs text-slate-500 dark:text-slate-400">
+                    No active weekly quizzes assigned yet.
+                  </div>
+                ` : activeQuizzes.map(q => {
+                  const isDone = submittedIds.has(String(q.quiz_id));
+                  const dl = formatDeadlineInfo(q.deadline_iso);
+                  return `
+                    <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                          <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">${escapeHtml(q.quiz_id)}</span>
+                          ${isDone
+                            ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">Submitted</span>`
+                            : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${dl.overdue ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'}">${dl.label}</span>`
+                          }
+                        </div>
+                        <div class="font-semibold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(q.title)}</div>
+                      </div>
+                      <button onclick="startWeeklyQuiz('${escapeHtml(q.quiz_id)}')" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition ${isDone ? 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-500' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'}">
+                        ${isDone ? 'Retake' : 'Start Quiz'}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Adaptive Mastery & Weak Spots -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-sm text-slate-900 dark:text-white">Adaptive Skill Radar</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Auto-tracked mistake patterns</p>
+                  </div>
+                </div>
+                <button onclick="navigate('practice')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Train Weak Spots</button>
+              </div>
+
+              <div class="space-y-3 flex-1">
+                ${state.mastery.length === 0 ? `
+                  <div class="text-center py-8 space-y-2">
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Practice Mode တပွဲစဖြေလိုက်တာနဲ့ မင်းရဲ့အားသာချက်/အားနည်းချက် Pattern တွေကို ဒီမှာ အလိုအလျောက် ပြပေးမှာပါ။</p>
+                    <button onclick="navigate('practice')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Start First Practice</button>
+                  </div>
+                ` : [...state.mastery].sort((a, b) => a.mastery_score - b.mastery_score).slice(0, 5).map(m => {
+                  const barColor = m.status === 'Mastered' ? 'bg-sky-500' : (m.status === 'Needs Practice' ? 'bg-rose-500' : 'bg-amber-500');
+                  const badgeStyle = m.status === 'Mastered'
+                    ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
+                    : (m.status === 'Needs Practice'
+                      ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+                      : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300');
+                  return `
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(m.pattern_tag)}</span>
+                        <div class="flex items-center gap-2">
+                          <span class="text-[11px] text-slate-500 dark:text-slate-400">${m.consecutive_correct}/3 streak</span>
+                          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeStyle}">${escapeHtml(m.status)}</span>
+                        </div>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div class="h-full rounded-full ${barColor} transition-all" style="width:${Math.max(5, m.mastery_score)}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Badges Row -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <i data-lucide="medal" class="w-4 h-4 text-violet-500"></i>
+              <span>Earned Achievements</span>
+            </h3>
+            <div class="flex flex-wrap gap-2.5">
+              ${(p.badges || ['First Step']).map(b => `
+                <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-violet-50 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-500/30 text-violet-700 dark:text-violet-300 text-xs font-bold">
+                  <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(b)}</span>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // VIEW 2: LESSONS + INTERACTIVE SVG DIAGRAMS + LIVE PYODIDE RUNNER
+    // ========================================================================
+    function renderLessonsView(container) {
+      const tracks = ['ALL', ...new Set(state.lessons.map(l => l.track))];
+      const filteredLessons = state.lessonFilter === 'ALL'
+        ? state.lessons
+        : state.lessons.filter(l => l.track === state.lessonFilter);
+
+      let current = state.lessons.find(l => l.lesson_id === state.selectedLessonId) || filteredLessons[0] || state.lessons[0];
+      if (current) state.selectedLessonId = current.lesson_id;
+
+      const completedSet = new Set(state.profile.completed_lessons || []);
+      const isCompleted = current && completedSet.has(current.lesson_id);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 animate-view">
+          <!-- Left Curriculum List -->
+          <div class="xl:col-span-4 space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="list-tree" class="w-4 h-4 text-indigo-500"></i>
+                  <span>Curriculum (${filteredLessons.length})</span>
+                </h3>
+              </div>
+
+              <!-- Track Filter Chips -->
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                ${tracks.map(t => `
+                  <button onclick="setLessonFilter('${escapeHtml(t)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.lessonFilter === t ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                    ${escapeHtml(t)}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Lesson Items -->
+              <div class="space-y-1.5 max-h-[380px] xl:max-h-[68vh] overflow-y-auto pr-1">
+                ${filteredLessons.map((l, idx) => {
+                  const active = current && l.lesson_id === current.lesson_id;
+                  const done = completedSet.has(l.lesson_id);
+                  return `
+                    <button onclick="selectLesson('${escapeHtml(l.lesson_id)}')" class="w-full text-left p-3 rounded-xl border transition flex items-start gap-3 ${active
+                      ? 'bg-indigo-50 dark:bg-indigo-500/15 border-indigo-500 dark:border-indigo-400'
+                      : 'bg-white dark:bg-slate-900 border-slate-200/70 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-700'}">
+                      <div class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center mt-0.5 ${done
+                        ? 'bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400'
+                        : (active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500')}">
+                        <i data-lucide="${done ? 'check' : 'book-open'}" class="w-3.5 h-3.5"></i>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${escapeHtml(l.module)}</div>
+                        <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug mt-0.5">${escapeHtml(l.title_en)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(l.title_mm)}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Active Lesson Detail -->
+          <div class="xl:col-span-8 space-y-5">
+            ${!current ? `<div class="p-8 text-center text-slate-500">No lessons found.</div>` : `
+              <!-- Lesson Header Card -->
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${escapeHtml(current.module)}</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">${escapeHtml(current.track)}</span>
+                  </div>
+                  <button onclick="markLessonComplete('${escapeHtml(current.lesson_id)}')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${isCompleted
+                    ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'}">
+                    <i data-lucide="${isCompleted ? 'check-circle-2' : 'circle-check'}" class="w-4 h-4"></i>
+                    <span>${isCompleted ? 'Completed' : 'Mark Complete (+30 XP)'}</span>
+                  </button>
+                </div>
+
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${escapeHtml(current.title_en)}</h1>
+                <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-1">${escapeHtml(current.title_mm)}</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${escapeHtml(current.summary_mm)}</p>
+              </div>
+
+              <!-- Interactive Visual Concept Diagram -->
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="shapes" class="w-4 h-4 text-violet-500"></i>
+                    <span>Visual Concept Diagram</span>
+                  </h3>
+                  <span class="text-[11px] font-medium text-slate-400">Interactive Visual Aid</span>
+                </div>
+                <div id="lesson-diagram-slot">
+                  ${renderVisualDiagram(current.visual_type)}
+                </div>
+              </div>
+
+              <!-- Bilingual Explanation & Real-Life Analogy -->
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="prose-content space-y-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  ${formatSimpleMarkdown(current.explanation_md)}
+                </div>
+
+                ${current.analogy_mm ? `
+                  <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <div class="text-xs font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider mb-1">Real-Life Analogy (လက်တွေ့ဥပမာ)</div>
+                      <p class="text-sm text-amber-950 dark:text-amber-100 leading-relaxed">${escapeHtml(current.analogy_mm)}</p>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Pseudocode vs Python Side-by-Side -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                  <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                    <i data-lucide="file-code" class="w-4 h-4 text-violet-500"></i>
+                    <span>Cambridge Pseudocode</span>
+                  </div>
+                  <pre class="p-4 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 overflow-x-auto leading-relaxed">${escapeHtml(current.pseudocode_example || '')}</pre>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                  <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                    <i data-lucide="code-2" class="w-4 h-4 text-indigo-500"></i>
+                    <span>Python 3 Code</span>
+                  </div>
+                  <pre class="p-4 text-xs sm:text-sm font-mono text-indigo-900 dark:text-indigo-200 overflow-x-auto leading-relaxed">${escapeHtml(current.python_example || '')}</pre>
+                </div>
+              </div>
+
+              <!-- Live Python Sandbox (Pyodide) -->
+              <div class="bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+                <div class="px-4 py-3 bg-slate-800/90 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-100">
+                    <i data-lucide="terminal-square" class="w-4 h-4 text-sky-400"></i>
+                    <span>Live Python 3 Sandbox (Try It Yourself)</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="resetSandboxCode()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                      <span>Reset</span>
+                    </button>
+                    <button id="btn-run-py" onclick="runSandboxPython()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-md">
+                      <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                      <span>Run Python</span>
+                    </button>
+                  </div>
+                </div>
+                <textarea
+                  id="py-sandbox-editor"
+                  rows="7"
+                  spellcheck="false"
+                  class="code-editor w-full p-4 bg-slate-900 dark:bg-slate-950 text-sky-100 text-xs sm:text-sm focus:outline-none resize-y leading-relaxed"
+                >${escapeHtml(current.starter_code || current.python_example || '')}</textarea>
+                <div class="border-t border-slate-800 bg-black/50 p-4">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-indigo-400"></i>
+                    <span>Console Output</span>
+                  </div>
+                  <pre id="py-sandbox-output" class="text-xs sm:text-sm font-mono text-slate-300 whitespace-pre-wrap min-h-[44px]">Click "Run Python" to execute real Python code right inside your browser.</pre>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function setLessonFilter(track) {
+      state.lessonFilter = track;
+      renderActiveView();
+    }
+
+    function selectLesson(lessonId) {
+      state.selectedLessonId = lessonId;
+      renderActiveView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetSandboxCode() {
+      const current = state.lessons.find(l => l.lesson_id === state.selectedLessonId);
+      if (current) {
+        document.getElementById('py-sandbox-editor').value = current.starter_code || current.python_example || '';
+      }
+    }
+
+    async function markLessonComplete(lessonId) {
+      const completed = new Set(state.profile.completed_lessons || []);
+      if (completed.has(lessonId)) {
+        showToast('You have already completed this lesson!', 'info');
+        return;
+      }
+      completed.add(lessonId);
+      state.profile.completed_lessons = Array.from(completed);
+      addLocalXp(30);
+      updateHeaderAndBadges();
+      renderActiveView();
+
+      const res = await postToBackend('completeLesson', { lesson_id: lessonId });
+      if (res && res.profile) {
+        state.profile = res.profile;
+        updateHeaderAndBadges();
+      }
+      showToast('Lesson completed! +30 XP awarded.', 'success');
+    }
+
+    // ========================================================================
+    // INTERACTIVE SVG VISUAL DIAGRAM ENGINE (ZERO GREEN, ZERO EMOJI)
+    // ========================================================================
+    function renderVisualDiagram(visualType) {
+      const ds = state.diagramState;
+
+      // 1. Variable Memory Box (Interactive)
+      if (visualType === 'variable_box') {
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <svg viewBox="0 0 280 150" class="w-full max-w-[280px] h-auto">
+                <!-- Memory Box -->
+                <rect x="40" y="34" width="200" height="96" rx="14" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <rect x="52" y="46" width="176" height="72" rx="10" fill="#4f46e5" fill-opacity="0.12"/>
+                <!-- Identifier Label Tag -->
+                <rect x="85" y="16" width="110" height="28" rx="8" fill="#4f46e5"/>
+                <text x="140" y="34" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">${escapeHtml(ds.varName)}</text>
+                <!-- Stored Value -->
+                <text x="140" y="90" text-anchor="middle" fill="#6366f1" font-family="JetBrains Mono, monospace" font-size="22" font-weight="800">${escapeHtml(ds.varVal)}</text>
+                <text x="140" y="144" text-anchor="middle" fill="#64748b" font-family="Inter, sans-serif" font-size="10">Computer Memory (RAM)</text>
+              </svg>
+              <div class="space-y-2.5 w-full sm:w-56">
+                <div class="text-xs font-bold text-slate-600 dark:text-slate-300">Try reassigning the box:</div>
+                <div class="font-mono text-xs bg-white dark:bg-slate-900 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">
+                  ${escapeHtml(ds.varName)} = ${escapeHtml(ds.varVal)}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="updateDiagramVar('10')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 hover:bg-indigo-200">10</button>
+                  <button onclick="updateDiagramVar('99')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 hover:bg-violet-200">99</button>
+                  <button onclick="updateDiagramVar('&quot;Zara&quot;')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 hover:bg-sky-200">"Zara"</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. Linear Search Interactive Step-by-Step Cards
+      if (visualType === 'linear_search') {
+        const items = ['cat', 'rabbit', 'mouse', 'sheep', 'horse'];
+        const step = ds.searchStep;
+        const foundIdx = items.indexOf(ds.searchTarget);
+        const statusText = step === -1
+          ? `Target: "${ds.searchTarget}" — Click "Next Step" to search one item at a time.`
+          : (step < items.length
+            ? (items[step] === ds.searchTarget
+              ? `Position ${step + 1}: "${items[step]}" MATCHES "${ds.searchTarget}"! Search stops.`
+              : `Position ${step + 1}: "${items[step]}" != "${ds.searchTarget}". Move to next item.`)
+            : `"${ds.searchTarget}" was NOT found after checking all items.`);
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Looking for: <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">"${escapeHtml(ds.searchTarget)}"</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="setSearchTarget('mouse')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${ds.searchTarget === 'mouse' ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Find "mouse"</button>
+                <button onclick="setSearchTarget('lion')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${ds.searchTarget === 'lion' ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Find "lion" (Missing)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2">
+              ${items.map((item, i) => {
+                const isCurrent = step === i;
+                const isMatch = isCurrent && item === ds.searchTarget;
+                const isCheckedMiss = step > i || (isCurrent && !isMatch);
+                const cardClass = isMatch
+                  ? 'border-sky-500 bg-sky-500 text-white shadow-md scale-105'
+                  : (isCurrent
+                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200'
+                    : (isCheckedMiss
+                      ? 'border-rose-300 dark:border-rose-500/40 bg-rose-50/50 dark:bg-rose-950/30 text-slate-400'
+                      : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'));
+                return `
+                  <div class="p-3 rounded-xl border-2 text-center transition-all ${cardClass}">
+                    <div class="text-[10px] font-bold opacity-75">Pos ${i + 1}</div>
+                    <div class="font-mono text-xs sm:text-sm font-bold mt-1">${step >= i ? escapeHtml(item) : '?'}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <p class="text-xs font-medium text-slate-700 dark:text-slate-300">${escapeHtml(statusText)}</p>
+              <div class="flex gap-2 shrink-0">
+                <button onclick="resetLinearSearch()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Reset</button>
+                <button onclick="stepLinearSearch()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Next Step</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. Interactive Boolean Logic Gate Tester
+      if (visualType === 'boolean_gates') {
+        const { boolA, boolB, boolOp } = ds;
+        const result = boolOp === 'AND' ? (boolA && boolB) : (boolOp === 'OR' ? (boolA || boolB) : !boolA);
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button onclick="toggleBoolInput('A')" class="px-4 py-2 rounded-xl text-xs font-mono font-bold border-2 transition ${boolA ? 'bg-sky-500/15 border-sky-500 text-sky-700 dark:text-sky-300' : 'bg-rose-500/10 border-rose-400 text-rose-600 dark:text-rose-300'}">
+                Cond A: ${boolA ? 'True' : 'False'}
+              </button>
+
+              <div class="flex rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+                ${['AND', 'OR', 'NOT'].map(op => `
+                  <button onclick="setBoolOp('${op}')" class="px-3 py-2 text-xs font-bold transition ${boolOp === op ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">${op}</button>
+                `).join('')}
+              </div>
+
+              ${boolOp !== 'NOT' ? `
+                <button onclick="toggleBoolInput('B')" class="px-4 py-2 rounded-xl text-xs font-mono font-bold border-2 transition ${boolB ? 'bg-sky-500/15 border-sky-500 text-sky-700 dark:text-sky-300' : 'bg-rose-500/10 border-rose-400 text-rose-600 dark:text-rose-300'}">
+                  Cond B: ${boolB ? 'True' : 'False'}
+                </button>
+              ` : ''}
+
+              <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400"></i>
+
+              <div class="px-4 py-2 rounded-xl text-xs font-mono font-extrabold ${result ? 'bg-sky-600 text-white shadow-md' : 'bg-rose-600 text-white shadow-md'}">
+                Result: ${result ? 'True' : 'False'}
+              </div>
+            </div>
+            <p class="text-[11px] text-center text-slate-500 dark:text-slate-400">
+              Click Cond A / Cond B and switch between AND, OR, NOT to test truth table rules live. Precedence: <span class="font-mono font-bold">() &gt; NOT &gt; AND &gt; OR</span>.
+            </p>
+          </div>
+        `;
+      }
+
+      // 4. Interactive Selection / Decision Branch Visualizer
+      if (visualType === 'decision_branch') {
+        const mark = ds.branchInput;
+        const branch = mark >= 80 ? 'if' : (mark >= 50 ? 'elif' : 'else');
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Test Input <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">mark = ${mark}</span>
+              </div>
+              <div class="flex gap-1.5">
+                ${[90, 65, 35].map(val => `
+                  <button onclick="setBranchInput(${val})" class="px-3 py-1 rounded-lg text-xs font-mono font-bold ${mark === val ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">mark = ${val}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl border-2 transition ${branch === 'if' ? 'border-sky-500 bg-sky-50 dark:bg-sky-500/15' : 'border-slate-200 dark:border-slate-800 opacity-50'}">
+                <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">if mark &gt;= 80:</div>
+                <div class="text-xs font-semibold mt-1 text-slate-800 dark:text-slate-200">Output: "Gold Star"</div>
+              </div>
+              <div class="p-3 rounded-xl border-2 transition ${branch === 'elif' ? 'border-sky-500 bg-sky-50 dark:bg-sky-500/15' : 'border-slate-200 dark:border-slate-800 opacity-50'}">
+                <div class="font-mono text-xs font-bold text-violet-600 dark:text-violet-400">elif mark &gt;= 50:</div>
+                <div class="text-xs font-semibold mt-1 text-slate-800 dark:text-slate-200">Output: "Pass"</div>
+              </div>
+              <div class="p-3 rounded-xl border-2 transition ${branch === 'else' ? 'border-sky-500 bg-sky-50 dark:bg-sky-500/15' : 'border-slate-200 dark:border-slate-800 opacity-50'}">
+                <div class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">else:</div>
+                <div class="text-xs font-semibold mt-1 text-slate-800 dark:text-slate-200">Output: "Try again"</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 5. Generic Crisp SVG Concept Diagrams for Remaining Visual Types
+      const svgTemplates = {
+        io_machine: `
+          <svg viewBox="0 0 520 120" class="w-full max-w-lg mx-auto h-auto">
+            <rect x="10" y="30" width="120" height="60" rx="12" fill="#4f46e5" fill-opacity="0.12" stroke="#6366f1" stroke-width="2"/>
+            <text x="70" y="56" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="700">INPUT</text>
+            <text x="70" y="74" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">num1, num2</text>
+            <path d="M135 60 L185 60" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+            <rect x="190" y="24" width="140" height="72" rx="14" fill="#7c3aed" fill-opacity="0.15" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="260" y="54" text-anchor="middle" fill="#8b5cf6" font-size="12" font-weight="700">PROCESS</text>
+            <text x="260" y="74" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="11">+  -  *  /</text>
+            <path d="M335 60 L385 60" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="390" y="30" width="120" height="60" rx="12" fill="#0284c7" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="2"/>
+            <text x="450" y="56" text-anchor="middle" fill="#0ea5e9" font-size="12" font-weight="700">OUTPUT</text>
+            <text x="450" y="74" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">print(ans)</text>
+          </svg>
+        `,
+        flowchart_bridge: `
+          <svg viewBox="0 0 540 130" class="w-full max-w-xl mx-auto h-auto">
+            <rect x="12" y="20" width="145" height="90" rx="12" fill="#f59e0b" fill-opacity="0.1" stroke="#f59e0b" stroke-width="2"/>
+            <text x="84" y="45" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">1. FLOWCHART</text>
+            <text x="84" y="68" text-anchor="middle" fill="#64748b" font-size="10">Visual Shapes</text>
+            <text x="84" y="86" text-anchor="middle" fill="#64748b" font-size="10">Start -&gt; Input -&gt; Stop</text>
+            <path d="M162 65 L192 65" stroke="#6366f1" stroke-width="2.5"/>
+            <rect x="197" y="20" width="145" height="90" rx="12" fill="#6366f1" fill-opacity="0.12" stroke="#6366f1" stroke-width="2"/>
+            <text x="270" y="45" text-anchor="middle" fill="#4f46e5" font-size="11" font-weight="800">2. PSEUDOCODE</text>
+            <text x="270" y="68" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">INPUT name</text>
+            <text x="270" y="86" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">OUTPUT name</text>
+            <path d="M347 65 L377 65" stroke="#6366f1" stroke-width="2.5"/>
+            <rect x="382" y="20" width="145" height="90" rx="12" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="2"/>
+            <text x="454" y="45" text-anchor="middle" fill="#0284c7" font-size="11" font-weight="800">3. PYTHON CODE</text>
+            <text x="454" y="68" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">name = input()</text>
+            <text x="454" y="86" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">print(name)</text>
+          </svg>
+        `,
+        concat_train: `
+          <svg viewBox="0 0 500 100" class="w-full max-w-lg mx-auto h-auto">
+            <rect x="15" y="25" width="110" height="50" rx="10" fill="#4f46e5" fill-opacity="0.15" stroke="#6366f1" stroke-width="2"/>
+            <text x="70" y="55" text-anchor="middle" fill="#6366f1" font-family="JetBrains Mono" font-size="14" font-weight="700">"Foot"</text>
+            <text x="148" y="56" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono" font-size="20" font-weight="800">+</text>
+            <rect x="170" y="25" width="110" height="50" rx="10" fill="#7c3aed" fill-opacity="0.15" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="225" y="55" text-anchor="middle" fill="#8b5cf6" font-family="JetBrains Mono" font-size="14" font-weight="700">"ball"</text>
+            <text x="305" y="56" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="18" font-weight="800">=</text>
+            <rect x="330" y="25" width="150" height="50" rx="10" fill="#0ea5e9" fill-opacity="0.15" stroke="#0ea5e9" stroke-width="2"/>
+            <text x="405" y="55" text-anchor="middle" fill="#0284c7" font-family="JetBrains Mono" font-size="14" font-weight="800">"Football"</text>
+          </svg>
+        `,
+        type_caster: `
+          <svg viewBox="0 0 520 110" class="w-full max-w-lg mx-auto h-auto">
+            <rect x="10" y="25" width="120" height="60" rx="10" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-width="2"/>
+            <text x="70" y="52" text-anchor="middle" fill="#e11d48" font-family="JetBrains Mono" font-size="15" font-weight="700">"42"</text>
+            <text x="70" y="72" text-anchor="middle" fill="#64748b" font-size="10">String (str)</text>
+            <path d="M136 55 L176 55" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="182" y="20" width="150" height="70" rx="14" fill="#6366f1" fill-opacity="0.15" stroke="#6366f1" stroke-width="2"/>
+            <text x="257" y="50" text-anchor="middle" fill="#4f46e5" font-family="JetBrains Mono" font-size="13" font-weight="800">int("42")</text>
+            <text x="257" y="70" text-anchor="middle" fill="#64748b" font-size="10">Type Casting Engine</text>
+            <path d="M338 55 L378 55" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="384" y="25" width="120" height="60" rx="10" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="2"/>
+            <text x="444" y="52" text-anchor="middle" fill="#0284c7" font-family="JetBrains Mono" font-size="15" font-weight="700">42</text>
+            <text x="444" y="72" text-anchor="middle" fill="#64748b" font-size="10">Integer (int)</text>
+          </svg>
+        `,
+        oop_blueprint: `
+          <svg viewBox="0 0 540 130" class="w-full max-w-xl mx-auto h-auto">
+            <rect x="12" y="18" width="170" height="94" rx="12" fill="#4f46e5" fill-opacity="0.12" stroke="#6366f1" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="97" y="42" text-anchor="middle" fill="#6366f1" font-family="JetBrains Mono" font-size="12" font-weight="800">class Player</text>
+            <text x="97" y="64" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">name, hp</text>
+            <text x="97" y="84" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">greet()</text>
+            <text x="97" y="102" text-anchor="middle" fill="#6366f1" font-size="9" font-weight="700">BLUEPRINT</text>
+            <path d="M188 45 L245 35" stroke="#94a3b8" stroke-width="2"/>
+            <path d="M188 85 L245 95" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="252" y="12" width="270" height="44" rx="10" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="2"/>
+            <text x="387" y="38" text-anchor="middle" fill="#0284c7" font-family="JetBrains Mono" font-size="11" font-weight="700">p1 = Player("Arun", 100)</text>
+            <rect x="252" y="72" width="270" height="44" rx="10" fill="#8b5cf6" fill-opacity="0.12" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="387" y="98" text-anchor="middle" fill="#7c3aed" font-family="JetBrains Mono" font-size="11" font-weight="700">p2 = Player("Zara", 120)</text>
+          </svg>
+        `
+      };
+
+      const fallbackSvg = `
+        <svg viewBox="0 0 520 110" class="w-full max-w-lg mx-auto h-auto">
+          <rect x="16" y="20" width="144" height="70" rx="12" fill="#4f46e5" fill-opacity="0.12" stroke="#6366f1" stroke-width="2"/>
+          <text x="88" y="52" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="700">Concept</text>
+          <text x="88" y="70" text-anchor="middle" fill="#64748b" font-size="10">Understand Logic</text>
+          <path d="M166 55 L194 55" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="200" y="20" width="144" height="70" rx="12" fill="#7c3aed" fill-opacity="0.12" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="272" y="52" text-anchor="middle" fill="#8b5cf6" font-size="12" font-weight="700">Syntax</text>
+          <text x="272" y="70" text-anchor="middle" fill="#64748b" font-size="10">Write Clean Python</text>
+          <path d="M350 55 L378 55" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="384" y="20" width="120" height="70" rx="12" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="2"/>
+          <text x="444" y="52" text-anchor="middle" fill="#0284c7" font-size="12" font-weight="700">Execute</text>
+          <text x="444" y="70" text-anchor="middle" fill="#64748b" font-size="10">Run &amp; Verify</text>
+        </svg>
+      `;
+
+      return `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          ${svgTemplates[visualType] || fallbackSvg}
+        </div>
+      `;
+    }
+
+    // Diagram interactivity handlers
+    function updateDiagramVar(newVal) {
+      state.diagramState.varVal = newVal;
+      const slot = document.getElementById('lesson-diagram-slot');
+      if (slot) { slot.innerHTML = renderVisualDiagram('variable_box'); refreshIcons(); }
+    }
+    function setSearchTarget(target) {
+      state.diagramState.searchTarget = target;
+      state.diagramState.searchStep = -1;
+      const slot = document.getElementById('lesson-diagram-slot');
+      if (slot) { slot.innerHTML = renderVisualDiagram('linear_search'); refreshIcons(); }
+    }
+    function resetLinearSearch() {
+      state.diagramState.searchStep = -1;
+      const slot = document.getElementById('lesson-diagram-slot');
+      if (slot) { slot.innerHTML = renderVisualDiagram('linear_search'); refreshIcons(); }
+    }
+    function stepLinearSearch() {
+      const items = ['cat', 'rabbit', 'mouse', 'sheep', 'horse'];
+      const cur = state.diagramState.searchStep;
+      if (cur >= 0 && cur < items.length && items[cur] === state.diagramState.searchTarget) return;
+      if (cur < items.length) {
+        state.diagramState.searchStep = cur + 1;
+      }
+      const slot = document.getElementById('lesson-diagram-slot');
+      if (slot) { slot.innerHTML = renderVisualDiagram('linear_search'); refreshIcons(); }
+    }
+    function toggleBoolInput(which) {
+      if (which === 'A') state.diagramState.boolA = !state.diagramState.boolA;
+      else state.diagramState.boolB = !state.diagramState.boolB;
+      const slot = document.getElementById('lesson-diagram-slot');
+      if (slot) { slot.innerHTML = renderVisualDiagram('boolean_gates'); refreshIcons(); }
+    }
+    function setBoolOp(op) {
+      state.diagramState.boolOp = op;
+      const slot = document.getElementById('lesson-diagram-slot');
+      if (slot) { slot.innerHTML = renderVisualDiagram('boolean_gates'); refreshIcons(); }
+    }
+    function setBranchInput(val) {
+      state.diagramState.branchInput = val;
+      const slot = document.getElementById('lesson-diagram-slot');
+      if (slot) { slot.innerHTML = renderVisualDiagram('decision_branch'); refreshIcons(); }
+    }
+
+    // ========================================================================
+    // PYODIDE BROWSER PYTHON RUNNER (LAZY-LOADED + MYANMAR ERROR HINTS)
+    // ========================================================================
+    function loadPyodideScript() {
+      return new Promise((resolve, reject) => {
+        if (window.loadPyodide) return resolve();
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    function requestPyInput(promptText) {
+      return new Promise((resolve) => {
+        pyInputResolver = resolve;
+        document.getElementById('py-input-prompt-text').textContent = promptText || 'Enter value:';
+        const field = document.getElementById('py-input-field');
+        field.value = '';
+        const modal = document.getElementById('py-input-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => field.focus(), 50);
+      });
+    }
+
+    function resolvePyInput(val) {
+      const modal = document.getElementById('py-input-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (pyInputResolver) {
+        pyInputResolver(val === null ? '' : String(val));
+        pyInputResolver = null;
+      }
+    }
+
+    async function runSandboxPython() {
+      const code = document.getElementById('py-sandbox-editor').value;
+      const outEl = document.getElementById('py-sandbox-output');
+      const runBtn = document.getElementById('btn-run-py');
+
+      runBtn.disabled = true;
+      runBtn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Running...</span>`;
+      refreshIcons();
+
+      try {
+        if (!pyodideInstance) {
+          outEl.className = 'text-xs sm:text-sm font-mono text-amber-300 whitespace-pre-wrap min-h-[44px]';
+          outEl.textContent = 'Loading Python 3 Engine (first run takes ~3-5 seconds)...';
+          await loadPyodideScript();
+          pyodideInstance = await window.loadPyodide();
+        }
+
+        // Pre-collect any input() calls using our custom modal so synchronous Python input() works cleanly
+        const inputCalls = [...code.matchAll(/input\s*\(([^)]*)\)/g)];
+        const prefilledInputs = [];
+        for (const match of inputCalls) {
+          let label = (match[1] || '').replace(/^["']|["']$/g, '').trim() || 'Enter input value:';
+          const userVal = await requestPyInput(label);
+          prefilledInputs.push(userVal);
+        }
+
+        let capturedOut = '';
+        pyodideInstance.globals.set('_js_inputs', pyodideInstance.toPy(prefilledInputs));
+        pyodideInstance.globals.set('_js_write', (txt) => { capturedOut += txt; });
+
+        const wrapper = `
+import sys, builtins
+_idx = 0
+class _Capture:
+    def write(self, s): _js_write(s)
+    def flush(self): pass
+sys.stdout = _Capture()
+sys.stderr = _Capture()
+def _custom_input(prompt=""):
+    global _idx
+    if prompt:
+        print(prompt, end="")
+    val = _js_inputs[_idx] if _idx < len(_js_inputs) else ""
+    _idx += 1
+    print(val)
+    return val
+builtins.input = _custom_input
+`;
+        await pyodideInstance.runPythonAsync(wrapper);
+        await pyodideInstance.runPythonAsync(code);
+
+        outEl.className = 'text-xs sm:text-sm font-mono text-sky-300 whitespace-pre-wrap min-h-[44px]';
+        outEl.textContent = capturedOut.trim() || '(Program ran successfully with no output)';
+      } catch (err) {
+        const msg = String(err);
+        const hint = translatePythonErrorToMyanmar(msg);
+        outEl.className = 'text-xs sm:text-sm font-mono text-rose-400 whitespace-pre-wrap min-h-[44px]';
+        outEl.textContent = `${msg}\n\n[Beginner Hint]\n${hint}`;
+      } finally {
+        runBtn.disabled = false;
+        runBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Run Python</span>`;
+        refreshIcons();
+      }
+    }
+
+    function translatePythonErrorToMyanmar(errStr) {
+      if (errStr.includes('IndentationError')) {
+        return 'IndentationError: `if:`, `else:`, `for:`, `def:` အောက်က စာကြောင်းတွေကို Tab (သို့) Space 4 ချက် ညီအောင် တွန်းရေးဖို့ လိုနေပါတယ်။';
+      }
+      if (errStr.includes('expected \':\'') || errStr.includes('SyntaxError')) {
+        return 'SyntaxError: စာကြောင်းအဆုံးမှာ `:` (Colon) ကျန်ခဲ့တာ၊ `==` အစား `=` ရေးမိတာ၊ ဒါမှမဟုတ် `""` / `()` မပိတ်မိတာ စစ်ကြည့်ပါ။';
+      }
+      if (errStr.includes('NameError')) {
+        return 'NameError: မကြေညာရသေးတဲ့ Variable နာမည် (သို့) စာလုံးပေါင်းမှား/စာလုံးကြီးအသေးမှားနေပါတယ်။';
+      }
+      if (errStr.includes('TypeError')) {
+        return 'TypeError: String နဲ့ Number ကို တိုက်ရိုက်ပေါင်းမိတာမျိုးဖြစ်နိုင်တယ်။ `int()` သို့ `str()` နဲ့ Casting ပြောင်းပေးပါ။';
+      }
+      return 'Code စာကြောင်းတကြောင်းချင်းစီရဲ့ စာလုံးပေါင်း၊ Quotes `""` နဲ့ Indentation ကို ပြန်စစ်ကြည့်ပါ။';
+    }
+
+    // ========================================================================
+    // VIEW 3: 3D FLIP FLASHCARDS
+    // ========================================================================
+    function renderFlashcardsView(container) {
+      const modules = ['ALL', ...new Set(state.flashcards.map(c => c.module))];
+      const cards = state.fcModuleFilter === 'ALL'
+        ? state.flashcards
+        : state.flashcards.filter(c => c.module === state.fcModuleFilter);
+
+      if (state.fcIndex >= cards.length) state.fcIndex = 0;
+      const card = cards[state.fcIndex];
+      const masteredSet = new Set(state.profile.mastered_cards || []);
+      const isMastered = card && masteredSet.has(card.card_id);
+
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-6 animate-view">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">Interactive Flashcards</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click the card to flip between English Key Term &amp; Bilingual Definition (+5 XP per card)</p>
+            </div>
+            <div class="text-xs font-bold px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 self-start">
+              Mastered: ${masteredSet.size} / ${state.flashcards.length}
+            </div>
+          </div>
+
+          <!-- Module Filters -->
+          <div class="flex flex-wrap gap-1.5">
+            ${modules.map(m => `
+              <button onclick="setFcFilter('${escapeHtml(m)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.fcModuleFilter === m ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400'}">
+                ${escapeHtml(m)}
+              </button>
+            `).join('')}
+          </div>
+
+          ${!card ? `<div class="p-10 text-center text-slate-500">No flashcards in this module.</div>` : `
+            <!-- 3D Flip Card -->
+            <div class="perspective-1000 cursor-pointer select-none" onclick="flipFlashcard()">
+              <div id="fc-card-inner" class="relative w-full min-h-[300px] sm:min-h-[330px] transform-style-3d ${state.fcFlipped ? 'rotate-y-180' : ''}">
+                <!-- Front -->
+                <div class="absolute inset-0 backface-hidden rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-200 dark:border-indigo-500/30 shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${escapeHtml(card.module)}</span>
+                    <span class="text-xs font-semibold text-slate-400">${state.fcIndex + 1} / ${cards.length}</span>
+                  </div>
+                  <div class="text-center my-auto py-6">
+                    <div class="text-xs uppercase tracking-widest font-bold text-slate-400 mb-2">Key Computing Term</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">${escapeHtml(card.term_en)}</div>
+                    ${isMastered ? `<span class="inline-flex items-center gap-1 mt-3 px-2.5 py-1 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[11px] font-bold"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Mastered</span>` : ''}
+                  </div>
+                  <div class="text-center text-xs text-slate-400 flex items-center justify-center gap-1.5">
+                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                    <span>Tap card to reveal definition</span>
+                  </div>
+                </div>
+
+                <!-- Back -->
+                <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-200">${escapeHtml(card.term_en)}</span>
+                    <span class="text-xs text-indigo-200">${state.fcIndex + 1} / ${cards.length}</span>
+                  </div>
+                  <div class="space-y-3 my-auto py-3">
+                    <p class="text-sm sm:text-base font-medium leading-relaxed">${escapeHtml(card.definition_en)}</p>
+                    <p class="text-sm text-indigo-100 leading-relaxed border-t border-white/20 pt-3">${escapeHtml(card.definition_mm)}</p>
+                    ${card.code_snippet ? `
+                      <pre class="p-3 rounded-xl bg-slate-950/60 border border-white/15 text-xs font-mono text-sky-200 overflow-x-auto">${escapeHtml(card.code_snippet)}</pre>
+                    ` : ''}
+                  </div>
+                  <div class="text-center text-xs text-indigo-200">Tap to flip back</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button onclick="prevFlashcard()" class="py-3 px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-indigo-500 flex items-center justify-center gap-2 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Previous</span>
+              </button>
+              <button onclick="markFlashcardReview('${escapeHtml(card.card_id)}', false)" class="py-3 px-4 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-100 flex items-center justify-center gap-2 transition">
+                <i data-lucide="repeat" class="w-4 h-4"></i>
+                <span>Review Again</span>
+              </button>
+              <button onclick="markFlashcardReview('${escapeHtml(card.card_id)}', true)" class="py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-md flex items-center justify-center gap-2 transition">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Got It! (+5 XP)</span>
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setFcFilter(mod) {
+      state.fcModuleFilter = mod;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderActiveView();
+    }
+
+    function flipFlashcard() {
+      state.fcFlipped = !state.fcFlipped;
+      const el = document.getElementById('fc-card-inner');
+      if (el) el.classList.toggle('rotate-y-180', state.fcFlipped);
+    }
+
+    function prevFlashcard() {
+      const cards = state.fcModuleFilter === 'ALL' ? state.flashcards : state.flashcards.filter(c => c.module === state.fcModuleFilter);
+      state.fcIndex = (state.fcIndex - 1 + cards.length) % cards.length;
+      state.fcFlipped = false;
+      renderActiveView();
+    }
+
+    async function markFlashcardReview(cardId, mastered) {
+      const cards = state.fcModuleFilter === 'ALL' ? state.flashcards : state.flashcards.filter(c => c.module === state.fcModuleFilter);
+      state.fcSessionReviewed += 1;
+      if (mastered) {
+        const set = new Set(state.profile.mastered_cards || []);
+        set.add(cardId);
+        state.profile.mastered_cards = Array.from(set);
+        state.fcSessionMastered.add(cardId);
+        addLocalXp(5);
+      }
+
+      // Sync batch every 3 cards to keep GAS requests lightweight
+      if (state.fcSessionReviewed % 3 === 0) {
+        const count = state.fcSessionReviewed;
+        const mIds = Array.from(state.fcSessionMastered);
+        state.fcSessionReviewed = 0;
+        state.fcSessionMastered.clear();
+        postToBackend('updateFlashcards', { mastered_ids: mIds, reviewed_count: count });
+      }
+
+      state.fcIndex = (state.fcIndex + 1) % cards.length;
+      state.fcFlipped = false;
+      updateHeaderAndBadges();
+      renderActiveView();
+    }
+
+    // ========================================================================
+    // VIEW 4: ADAPTIVE MISTAKE-DRIVEN PRACTICE ENGINE
+    // ========================================================================
+    function renderPracticeView(container) {
+      if (state.quizSession && state.quizSession.mode === 'practice') {
+        renderQuizRunner(container);
+        return;
+      }
+
+      const weakList = state.mastery.filter(m => m.status === 'Needs Practice');
+      const learningList = state.mastery.filter(m => m.status === 'Learning');
+      const masteredList = state.mastery.filter(m => m.status === 'Mastered');
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-view">
+          <!-- Adaptive Engine Explainer Banner -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                  <span>Smart Pattern-Weighted Algorithm</span>
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Adaptive Mistake-Driven Practice</h1>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Random မေးခွန်းသက်သက်မဟုတ်ဘဲ မင်းအမှားများထားတဲ့ Pattern တွေကို <strong>60% ဦးစားပေး</strong> ပြန်ထည့်မေးပေးမယ်။ Pattern တခုကို <strong>၃ ကြိမ်ဆက်တိုက်</strong> မှန်အောင်ဖြေနိုင်မှ Mastered ဖြစ်သွားမှာပါ။
+                </p>
+              </div>
+              <div class="flex flex-col gap-2 shrink-0">
+                <button onclick="startAdaptivePractice(8)" class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition">
+                  <i data-lucide="play" class="w-4 h-4"></i>
+                  <span>Start Smart Session (8 Qs)</span>
+                </button>
+                <button onclick="startAdaptivePractice(5, true)" class="px-6 py-2.5 rounded-xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold text-xs flex items-center justify-center gap-2 hover:bg-rose-100 transition">
+                  <i data-lucide="crosshair" class="w-4 h-4"></i>
+                  <span>Focus Weak Spots Only (5 Qs)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 60 / 25 / 15 Mix Visual Bar -->
+            <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25">
+                <div class="text-xs font-extrabold text-rose-700 dark:text-rose-300">60% Weak Pattern Pool</div>
+                <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Mistake-heavy concepts prioritized until 3x streak</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25">
+                <div class="text-xs font-extrabold text-amber-700 dark:text-amber-300">25% Spaced Review</div>
+                <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Older mastered items to lock memory</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/25">
+                <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300">15% New / Challenge</div>
+                <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Unseen MCQ, Fill-in-the-blank &amp; Bug-Fix tasks</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pattern Mastery Breakdown Table -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-500"></i>
+              <span>Concept Pattern Mastery Tracker (${state.mastery.length} tracked)</span>
+            </h3>
+            ${state.mastery.length === 0 ? `
+              <p class="text-xs text-slate-500 dark:text-slate-400 py-4">No pattern history yet. Complete a Smart Practice session to populate your Skill Tracker.</p>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th class="py-2.5 pr-4 font-semibold">Pattern Tag</th>
+                      <th class="py-2.5 pr-4 font-semibold">Topic</th>
+                      <th class="py-2.5 pr-4 font-semibold">Mastery</th>
+                      <th class="py-2.5 pr-4 font-semibold">Mistakes</th>
+                      <th class="py-2.5 pr-4 font-semibold">Streak</th>
+                      <th class="py-2.5 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    ${[...state.mastery].sort((a, b) => a.mastery_score - b.mastery_score).map(m => {
+                      const pill = m.status === 'Mastered'
+                        ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
+                        : (m.status === 'Needs Practice'
+                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+                          : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300');
+                      return `
+                        <tr>
+                          <td class="py-3 pr-4 font-mono font-bold text-slate-800 dark:text-slate-200">${escapeHtml(m.pattern_tag)}</td>
+                          <td class="py-3 pr-4 text-slate-600 dark:text-slate-400">${escapeHtml(m.topic)}</td>
+                          <td class="py-3 pr-4 font-bold text-slate-900 dark:text-white">${m.mastery_score}%</td>
+                          <td class="py-3 pr-4 text-rose-600 dark:text-rose-400 font-semibold">${m.wrong_count}</td>
+                          <td class="py-3 pr-4 font-mono">${m.consecutive_correct} / 3</td>
+                          <td class="py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${pill}">${escapeHtml(m.status)}</span></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Generates an adaptive set of questions weighted by pattern_tag mistakes:
+     * 60% Weak Pool (mastery < 70 or Needs Practice), 25% Review, 15% New/Unseen
+     */
+    function startAdaptivePractice(count = 8, weakOnly = false) {
+      if (state.questions.length === 0) {
+        showToast('No questions available in Question Bank.', 'warning');
+        return;
+      }
+
+      const masteryByTag = {};
+      state.mastery.forEach(m => { masteryByTag[m.pattern_tag] = m; });
+
+      const weakPool = [];
+      const reviewPool = [];
+      const newPool = [];
+
+      state.questions.forEach(q => {
+        const rec = masteryByTag[q.pattern_tag];
+        if (!rec) {
+          newPool.push(q);
+        } else if (rec.status === 'Needs Practice' || rec.mastery_score < 70) {
+          weakPool.push(q);
+        } else {
+          reviewPool.push(q);
+        }
+      });
+
+      const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+      const selected = [];
+      const usedIds = new Set();
+
+      const pickFrom = (pool, maxTake) => {
+        for (const q of shuffle(pool)) {
+          if (selected.length >= count || maxTake <= 0) break;
+          if (!usedIds.has(q.q_id)) {
+            usedIds.add(q.q_id);
+            selected.push(q);
+            maxTake--;
+          }
+        }
+      };
+
+      if (weakOnly && weakPool.length > 0) {
+        pickFrom(weakPool, count);
+        pickFrom(newPool, count - selected.length);
+        pickFrom(reviewPool, count - selected.length);
+      } else {
+        const weakQuota = Math.round(count * 0.6);
+        const reviewQuota = Math.round(count * 0.25);
+        pickFrom(weakPool, weakQuota);
+        pickFrom(reviewPool, reviewQuota);
+        pickFrom(newPool, count - selected.length);
+        // Top up from any remaining pool if needed
+        pickFrom(state.questions, count - selected.length);
+      }
+
+      state.quizSession = {
+        mode: 'practice',
+        quizId: 'PRACTICE',
+        title: weakOnly ? 'Weak-Spot Drill' : 'Smart Adaptive Practice',
+        questions: shuffle(selected),
+        idx: 0,
+        attempts: [],
+        checked: false,
+        lastCorrect: false,
+        lastUserAnswer: '',
+        showHint: false,
+        finished: false,
+        summary: null
+      };
+
+      renderActiveView();
+    }
+
+    // ========================================================================
+    // VIEW 5: WEEKLY QUIZZES (STUDENT VIEW)
+    // ========================================================================
+    function renderWeeklyView(container) {
+      if (state.quizSession && state.quizSession.mode === 'weekly') {
+        renderQuizRunner(container);
+        return;
+      }
+
+      const subByQuiz = {};
+      state.submissions.forEach(s => { subByQuiz[String(s.quiz_id)] = s; });
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-view">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">Weekly Assigned Quizzes</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              ဆရာဘက်က အပတ်စဉ် Assign ချပေးထားတဲ့ Quiz များ — Deadline မတိုင်ခင်ဖြေနိုင်ရင် <strong>2x Bonus XP</strong> ရမယ်။
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.weeklyQuizzes.length === 0 ? `
+              <div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-500">
+                No weekly quizzes assigned yet.
+              </div>
+            ` : state.weeklyQuizzes.map(q => {
+              const sub = subByQuiz[String(q.quiz_id)];
+              const dl = formatDeadlineInfo(q.deadline_iso);
+              const qCount = String(q.question_ids || '').split(',').filter(Boolean).length;
+              return `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                  <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${escapeHtml(q.quiz_id)}</span>
+                      <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${sub
+                        ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
+                        : (dl.overdue ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300')}">
+                        ${sub ? `Completed (${sub.percentage}%)` : dl.label}
+                      </span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(q.title)}</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(q.description_mm || '')}</p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1">
+                      <span class="flex items-center gap-1.5"><i data-lucide="help-circle" class="w-3.5 h-3.5"></i> ${qCount} Questions</span>
+                      <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Due: ${dl.dateText}</span>
+                    </div>
+                  </div>
+                  <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    ${sub ? `<span class="text-xs font-semibold text-sky-600 dark:text-sky-400">Best Score: ${sub.score}/${sub.total} (+${sub.xp_earned} XP)</span>` : `<span class="text-xs font-semibold text-amber-600 dark:text-amber-400">2x On-time XP Active</span>`}
+                    <button onclick="startWeeklyQuiz('${escapeHtml(q.quiz_id)}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                      <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                      <span>${sub ? 'Retake Quiz' : 'Start Quiz'}</span>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function startWeeklyQuiz(quizId) {
+      const quiz = state.weeklyQuizzes.find(q => String(q.quiz_id) === String(quizId));
+      if (!quiz) return;
+      const ids = String(quiz.question_ids || '').split(',').map(s => s.trim()).filter(Boolean);
+      const qList = ids.map(id => state.questions.find(q => String(q.q_id) === id)).filter(Boolean);
+
+      if (qList.length === 0) {
+        showToast('This quiz has no valid questions linked.', 'error');
+        return;
+      }
+
+      state.quizSession = {
+        mode: 'weekly',
+        quizId: quiz.quiz_id,
+        title: quiz.title,
+        deadline_iso: quiz.deadline_iso,
+        questions: qList,
+        idx: 0,
+        attempts: [],
+        checked: false,
+        lastCorrect: false,
+        lastUserAnswer: '',
+        showHint: false,
+        finished: false,
+        summary: null
+      };
+
+      state.activeView = 'weekly';
+      navigate('weekly');
+    }
+
+    // ========================================================================
+    // SHARED INTERACTIVE QUIZ RUNNER (MCQ + TYPING INPUT + CODE FIX)
+    // ========================================================================
+    function renderQuizRunner(container) {
+      const sess = state.quizSession;
+
+      // Finished Summary Screen
+      if (sess.finished) {
+        const s = sess.summary;
+        const pct = Math.round((s.correct / Math.max(1, s.total)) * 100);
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 animate-view">
+            <div class="text-center space-y-3">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <i data-lucide="trophy" class="w-8 h-8"></i>
+              </div>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">${escapeHtml(sess.title)} Complete!</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">
+                Score: <strong class="text-slate-900 dark:text-white">${s.correct} / ${s.total} (${pct}%)</strong> &bull;
+                Earned: <strong class="text-indigo-600 dark:text-indigo-400">+${s.xpEarned} XP</strong>
+                ${s.bonusNote ? ` &bull; <span class="text-amber-600 dark:text-amber-400 font-bold">${escapeHtml(s.bonusNote)}</span>` : ''}
+              </p>
+            </div>
+
+            <!-- Review Each Answer -->
+            <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              ${sess.attempts.map((a, i) => `
+                <div class="p-3.5 rounded-xl border ${a.is_correct ? 'border-sky-200 dark:border-sky-500/30 bg-sky-50/50 dark:bg-sky-500/10' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/50 dark:bg-rose-500/10'}">
+                  <div class="flex items-center justify-between gap-2 text-xs font-bold mb-1">
+                    <span class="flex items-center gap-1.5 ${a.is_correct ? 'text-sky-700 dark:text-sky-300' : 'text-rose-700 dark:text-rose-300'}">
+                      <i data-lucide="${a.is_correct ? 'check-circle-2' : 'x-circle'}" class="w-4 h-4"></i>
+                      <span>Q${i + 1} — ${escapeHtml(a.pattern_tag)}</span>
+                    </span>
+                    <span class="font-mono text-[11px] opacity-80">Your answer: ${escapeHtml(a.user_answer)}</span>
+                  </div>
+                  ${!a.is_correct ? `<div class="text-xs text-slate-700 dark:text-slate-300">Correct: <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(a.correct_answer)}</span></div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="exitQuizSession()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300">Back to Overview</button>
+              <button onclick="startAdaptivePractice(8, true)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2">
+                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                <span>Drill Mistakes Again</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = sess.questions[sess.idx];
+      const progressPct = Math.round(((sess.idx + (sess.checked ? 1 : 0)) / sess.questions.length) * 100);
+      const isTyping = q.q_type !== 'mcq';
+      const typeLabels = {
+        mcq: 'Multiple Choice',
+        fill_blank: 'Fill in the Blank',
+        predict_output: 'Predict Output',
+        code_fix: 'Fix the Python Bug'
+      };
+
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-5 animate-view">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="exitQuizSession()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Exit</span>
+            </button>
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">${escapeHtml(sess.title)}</div>
+            <div class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">${sess.idx + 1} / ${sess.questions.length}</div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300" style="width:${progressPct}%"></div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 space-y-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">${typeLabels[q.q_type] || q.q_type}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[11px]">#${escapeHtml(q.pattern_tag)}</span>
+              </div>
+              ${q.hint_mm && !sess.checked ? `
+                <button onclick="toggleQuizHint()" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1">
+                  <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                  <span>${sess.showHint ? 'Hide Hint' : 'Show Hint'}</span>
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(q.question_en)}</h3>
+              ${q.question_mm ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(q.question_mm)}</p>` : ''}
+            </div>
+
+            ${q.code_block ? `
+              <pre class="p-4 rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 text-sky-200 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed">${escapeHtml(q.code_block)}</pre>
+            ` : ''}
+
+            ${sess.showHint && q.hint_mm ? `
+              <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <i data-lucide="lightbulb" class="w-4 h-4 shrink-0 mt-0.5 text-amber-500"></i>
+                <span>${escapeHtml(q.hint_mm)}</span>
+              </div>
+            ` : ''}
+
+            <!-- Answer Area -->
+            ${!isTyping ? `
+              <div class="space-y-2.5">
+                ${(q.options || []).map((opt, oi) => {
+                  let btnStyle = 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/60 hover:border-indigo-500 text-slate-800 dark:text-slate-200';
+                  if (sess.checked) {
+                    if (opt === q.correct_answer) {
+                      btnStyle = 'border-sky-500 bg-sky-50 dark:bg-sky-500/20 text-sky-900 dark:text-sky-100';
+                    } else if (opt === sess.lastUserAnswer && !sess.lastCorrect) {
+                      btnStyle = 'border-rose-500 bg-rose-50 dark:bg-rose-500/20 text-rose-900 dark:text-rose-100';
+                    } else {
+                      btnStyle = 'border-slate-200 dark:border-slate-800 opacity-50';
+                    }
+                  }
+                  return `
+                    <button ${sess.checked ? 'disabled' : ''} onclick="submitQuizAnswer(${oi}, true)" class="w-full text-left p-3.5 rounded-xl border-2 text-xs sm:text-sm font-medium transition flex items-center gap-3 ${btnStyle}">
+                      <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + oi)}</span>
+                      <span class="leading-snug">${escapeHtml(opt)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <form onsubmit="submitTypedAnswer(event)" class="space-y-3">
+                <input
+                  id="quiz-typed-input"
+                  type="text"
+                  ${sess.checked ? 'disabled' : ''}
+                  value="${escapeHtml(sess.checked ? sess.lastUserAnswer : '')}"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Type your exact answer or fixed Python line..."
+                  class="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-700 font-mono text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 transition"
+                />
+                ${!sess.checked ? `
+                  <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Check Answer</span>
+                  </button>
+                ` : ''}
+              </form>
+            `}
+
+            <!-- Instant Feedback Banner -->
+            ${sess.checked ? `
+              <div class="p-4 rounded-xl border ${sess.lastCorrect
+                ? 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-500/30 text-sky-900 dark:text-sky-100'
+                : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/30 text-rose-900 dark:text-rose-100'} space-y-2">
+                <div class="flex items-center gap-2 font-bold text-sm">
+                  <i data-lucide="${sess.lastCorrect ? 'check-circle-2' : 'x-circle'}" class="w-5 h-5"></i>
+                  <span>${sess.lastCorrect ? 'Correct! Great work (+15 XP)' : 'Not quite right — added to your Weak Pattern Pool'}</span>
+                </div>
+                ${!sess.lastCorrect ? `<div class="text-xs">Expected Answer: <code class="px-2 py-0.5 rounded bg-white/70 dark:bg-slate-950 font-bold text-indigo-700 dark:text-indigo-300">${escapeHtml(q.correct_answer)}</code></div>` : ''}
+                ${q.explanation_mm ? `<p class="text-xs leading-relaxed opacity-90">${escapeHtml(q.explanation_mm)}</p>` : ''}
+              </div>
+
+              <button onclick="nextQuizQuestion()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                <span>${sess.idx + 1 < sess.questions.length ? 'Next Question' : 'Finish & Save Results'}</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      if (isTyping && !sess.checked) {
+        setTimeout(() => {
+          const inp = document.getElementById('quiz-typed-input');
+          if (inp) inp.focus();
+        }, 40);
+      }
+    }
+
+    function toggleQuizHint() {
+      if (!state.quizSession) return;
+      state.quizSession.showHint = !state.quizSession.showHint;
+      renderActiveView();
+    }
+
+    function submitTypedAnswer(e) {
+      e.preventDefault();
+      const val = document.getElementById('quiz-typed-input').value.trim();
+      if (!val) {
+        showToast('Please type an answer first.', 'warning');
+        return;
+      }
+      submitQuizAnswer(val, false);
+    }
+
+    function normalizeAnswer(str) {
+      return String(str || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function submitQuizAnswer(valOrIndex, isMcq) {
+      const sess = state.quizSession;
+      if (!sess || sess.checked) return;
+
+      const q = sess.questions[sess.idx];
+      const userAnswer = isMcq ? q.options[valOrIndex] : String(valOrIndex);
+
+      let isCorrect = false;
+      if (isMcq) {
+        isCorrect = userAnswer === q.correct_answer;
+      } else {
+        const normUser = normalizeAnswer(userAnswer);
+        const variants = [q.correct_answer, ...(q.accept_variants || [])].map(normalizeAnswer);
+        // Case-insensitive for non-code-fix or exact match for variants
+        isCorrect = variants.some(v => v === normUser || (q.q_type !== 'code_fix' && v.toLowerCase() === normUser.toLowerCase()));
+      }
+
+      sess.checked = true;
+      sess.lastCorrect = isCorrect;
+      sess.lastUserAnswer = userAnswer;
+
+      sess.attempts.push({
+        q_id: q.q_id,
+        pattern_tag: q.pattern_tag,
+        topic: q.topic,
+        is_correct: isCorrect,
+        user_answer: userAnswer,
+        correct_answer: q.correct_answer
+      });
+
+      renderActiveView();
+    }
+
+    async function nextQuizQuestion() {
+      const sess = state.quizSession;
+      if (!sess) return;
+
+      if (sess.idx + 1 < sess.questions.length) {
+        sess.idx += 1;
+        sess.checked = false;
+        sess.showHint = false;
+        renderActiveView();
+        return;
+      }
+
+      // Finish session & Batch Save!
+      const correctCount = sess.attempts.filter(a => a.is_correct).length;
+      const total = sess.attempts.length;
+
+      // Apply Adaptive Mastery locally right away
+      applyLocalMasteryUpdate(sess.attempts);
+
+      let xpEarned = correctCount * 15;
+      let bonusNote = '';
+
+      if (sess.mode === 'weekly') {
+        const now = new Date();
+        const dl = sess.deadline_iso ? new Date(sess.deadline_iso) : null;
+        const isLate = dl ? now.getTime() > dl.getTime() : false;
+        if (!isLate) {
+          xpEarned *= 2;
+          bonusNote = 'On-Time 2x XP Bonus!';
+        } else {
+          bonusNote = 'Submitted After Deadline';
+        }
+
+        state.submissions.push({
+          submission_id: 'SUB-LOCAL-' + Date.now(),
+          quiz_id: sess.quizId,
+          quiz_title: sess.title,
+          submitted_at: now.toISOString(),
+          score: correctCount,
+          total: total,
+          percentage: Math.round((correctCount / Math.max(1, total)) * 100),
+          is_late: isLate,
+          xp_earned: xpEarned,
+          answers: sess.attempts
+        });
+
+        addLocalXp(xpEarned);
+        const res = await postToBackend('submitWeeklyQuiz', { quiz_id: sess.quizId, attempts: sess.attempts });
+        if (res && res.profile) state.profile = res.profile;
+        if (res && res.mastery) state.mastery = res.mastery;
+      } else {
+        addLocalXp(xpEarned);
+        const res = await postToBackend('submitPractice', { attempts: sess.attempts });
+        if (res && res.profile) state.profile = res.profile;
+        if (res && res.mastery) state.mastery = res.mastery;
+      }
+
+      sess.finished = true;
+      sess.summary = { correct: correctCount, total, xpEarned, bonusNote };
+      updateHeaderAndBadges();
+      renderActiveView();
+    }
+
+    function exitQuizSession() {
+      state.quizSession = null;
+      renderActiveView();
+    }
+
+    // ========================================================================
+    // VIEW 6: TEACHER PORTAL (RADAR, WEEKLY QUIZ BUILDER, ADD CONTENT)
+    // ========================================================================
+    function renderTeacherView(container) {
+      if (state.role !== 'teacher') {
+        container.innerHTML = `<div class="p-8 text-center text-rose-500 font-bold">Teacher PIN required.</div>`;
+        return;
+      }
+
+      const tabs = [
+        { id: 'radar', label: 'Weak-Spot Radar', icon: 'radar' },
+        { id: 'quiz_builder', label: 'Weekly Quiz Builder', icon: 'calendar-plus' },
+        { id: 'add_question', label: 'Add Question', icon: 'plus-circle' },
+        { id: 'add_lesson', label: 'Add Lesson', icon: 'file-plus' },
+        { id: 'submissions', label: 'Submissions', icon: 'clipboard-check' }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-view">
+          <!-- Teacher Top Header -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-violet-500"></i>
+                <span>Instructor Control Panel</span>
+              </h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Assign Weekly Quizzes with deadlines, add lessons/questions, and monitor student mistake patterns.
+              </p>
+            </div>
+            <button onclick="clearGasCache()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-2 self-start sm:self-auto transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Refresh Sheet Cache</span>
+            </button>
+          </div>
+
+          <!-- Sub-Tabs -->
+          <div class="flex flex-wrap gap-2">
+            ${tabs.map(t => `
+              <button onclick="setTeacherTab('${t.id}')" class="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition ${state.teacherTab === t.id
+                ? 'bg-indigo-600 text-white shadow-md'
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400'}">
+                <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                <span>${t.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Active Sub-Tab Body -->
+          <div id="teacher-tab-content">
+            ${renderTeacherSubTab()}
+          </div>
+        </div>
+      `;
+    }
+
+    function setTeacherTab(tabId) {
+      state.teacherTab = tabId;
+      renderActiveView();
+    }
+
+    function renderTeacherSubTab() {
+      // 1. Weak-Spot Pre-Class Radar
+      if (state.teacherTab === 'radar') {
+        const sorted = [...state.mastery].sort((a, b) => a.mastery_score - b.mastery_score);
+        const weak = sorted.filter(m => m.status === 'Needs Practice');
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Pre-Class Focus Areas (Student Mistake Patterns)</h3>
+              ${sorted.length === 0 ? `<p class="text-xs text-slate-500">Student has not completed any practice questions yet.</p>` : `
+                <div class="space-y-3">
+                  ${sorted.map(m => `
+                    <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-mono text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(m.pattern_tag)}</span>
+                          <span class="text-[11px] text-slate-500">(${escapeHtml(m.topic)})</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Attempts: ${m.attempts} &bull; Mistakes: <strong class="text-rose-500">${m.wrong_count}</strong> &bull; Streak: ${m.consecutive_correct}/3</div>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <span class="text-xs font-extrabold">${m.mastery_score}%</span>
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${m.status === 'Mastered' ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300' : (m.status === 'Needs Practice' ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300')}">${escapeHtml(m.status)}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Student Snapshot</h3>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Rank</span><span class="font-bold">${escapeHtml(state.profile.rank_title)}</span></div>
+                <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Total XP</span><span class="font-bold text-indigo-600 dark:text-indigo-400">${state.profile.xp} XP</span></div>
+                <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Lessons Done</span><span class="font-bold">${(state.profile.completed_lessons || []).length} / ${state.lessons.length}</span></div>
+                <div class="flex justify-between py-2"><span class="text-slate-500">Weak Tags</span><span class="font-bold text-rose-500">${weak.length}</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. Weekly Quiz Builder
+      if (state.teacherTab === 'quiz_builder') {
+        const defaultDue = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16);
+        return `
+          <form onsubmit="handleTeacherCreateQuiz(event)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Create &amp; Assign Weekly Quiz</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Quiz Title</label>
+                <input id="tq-title" required placeholder="e.g. Week 2: Conditionals & Bug Hunting" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Deadline (Date &amp; Time)</label>
+                <input id="tq-deadline" type="datetime-local" required value="${defaultDue}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Note for Student (Myanmar/English)</label>
+              <input id="tq-desc" placeholder="Deadline မတိုင်ခင်ဖြေပေးပါ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Select Questions from Question Bank (${state.questions.length} available)</label>
+              <div class="max-h-64 overflow-y-auto space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                ${state.questions.map(q => `
+                  <label class="flex items-start gap-3 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 cursor-pointer hover:border-indigo-400">
+                    <input type="checkbox" name="tq-qids" value="${escapeHtml(q.q_id)}" class="mt-1 rounded text-indigo-600" />
+                    <div class="text-xs">
+                      <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(q.q_id)}</span>
+                      <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono">${escapeHtml(q.pattern_tag)}</span>
+                      <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-semibold">${escapeHtml(q.q_type)}</span>
+                      <div class="text-slate-700 dark:text-slate-300 mt-1">${escapeHtml(q.question_en)}</div>
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Assign Weekly Quiz</span>
+            </button>
+          </form>
+        `;
+      }
+
+      // 3. Add New Question Form
+      if (state.teacherTab === 'add_question') {
+        return `
+          <form onsubmit="handleTeacherAddQuestion(event)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Add New Question to Question Bank</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Question Type</label>
+                <select id="aq-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="mcq">Multiple Choice (mcq)</option>
+                  <option value="fill_blank">Fill in Blank (typing)</option>
+                  <option value="predict_output">Predict Output (typing)</option>
+                  <option value="code_fix">Code Fix (typing)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Topic</label>
+                <input id="aq-topic" required placeholder="e.g. Loops" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Mistake Pattern Tag</label>
+                <input id="aq-tag" required placeholder="e.g. missing_colon" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Question (English)</label>
+                <input id="aq-en" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Question (Myanmar)</label>
+                <input id="aq-mm" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Code Snippet (Optional)</label>
+              <textarea id="aq-code" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-xs"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">MCQ Options (Separate with | pipe, leave blank if typing)</label>
+                <input id="aq-opts" placeholder="Option A | Option B | Option C | Option D" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Correct Answer</label>
+                <input id="aq-ans" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Hint (Myanmar)</label>
+                <input id="aq-hint" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Explanation (Myanmar)</label>
+                <input id="aq-exp" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Save Question</span>
+            </button>
+          </form>
+        `;
+      }
+
+      // 4. Add New Lesson Form
+      if (state.teacherTab === 'add_lesson') {
+        return `
+          <form onsubmit="handleTeacherAddLesson(event)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Add Custom Lesson</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Module Name</label>
+                <input id="al-mod" required placeholder="e.g. Unit 2.1: Modelling" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Track</label>
+                <input id="al-track" required value="Stage 8 Book" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Visual Diagram Type</label>
+                <select id="al-vis" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="concept_card">Standard Concept Flow</option>
+                  <option value="variable_box">Interactive Variable Box</option>
+                  <option value="decision_branch">Interactive Decision Branch</option>
+                  <option value="boolean_gates">Interactive Boolean Gates</option>
+                  <option value="linear_search">Interactive Linear Search</option>
+                  <option value="oop_blueprint">OOP Class/Object Blueprint</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Lesson Title (English)</label>
+                <input id="al-en" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Lesson Title (Myanmar)</label>
+                <input id="al-mm" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Detailed Bilingual Explanation</label>
+              <textarea id="al-exp" rows="4" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Real-Life Analogy (Myanmar)</label>
+              <input id="al-analogy" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Pseudocode Example</label>
+                <textarea id="al-pseudo" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-xs"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Python Example / Starter Code</label>
+                <textarea id="al-py" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-xs"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save Lesson</span>
+            </button>
+          </form>
+        `;
+      }
+
+      // 5. Submissions History
+      return `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Weekly Quiz Submissions (${state.submissions.length})</h3>
+          ${state.submissions.length === 0 ? `<p class="text-xs text-slate-500">No weekly quiz submissions yet.</p>` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                    <th class="py-2.5 pr-4">Quiz</th>
+                    <th class="py-2.5 pr-4">Submitted At</th>
+                    <th class="py-2.5 pr-4">Score</th>
+                    <th class="py-2.5 pr-4">Status</th>
+                    <th class="py-2.5">XP</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${[...state.submissions].reverse().map(s => `
+                    <tr>
+                      <td class="py-3 pr-4 font-bold text-slate-900 dark:text-white">${escapeHtml(s.quiz_title || s.quiz_id)}</td>
+                      <td class="py-3 pr-4 text-slate-500">${new Date(s.submitted_at).toLocaleString()}</td>
+                      <td class="py-3 pr-4 font-bold">${s.score}/${s.total} (${s.percentage}%)</td>
+                      <td class="py-3 pr-4">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${s.is_late ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'}">
+                          ${s.is_late ? 'Late' : 'On-Time'}
+                        </span>
+                      </td>
+                      <td class="py-3 font-bold text-indigo-600 dark:text-indigo-400">+${s.xp_earned}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function handleTeacherCreateQuiz(e) {
+      e.preventDefault();
+      const checked = Array.from(document.querySelectorAll('input[name="tq-qids"]:checked')).map(el => el.value);
+      if (checked.length === 0) {
+        showToast('Please select at least 1 question for the quiz.', 'warning');
+        return;
+      }
+      const payload = {
+        quiz_id: 'WQ-' + String(state.weeklyQuizzes.length + 1).padStart(2, '0'),
+        title: document.getElementById('tq-title').value.trim(),
+        description_mm: document.getElementById('tq-desc').value.trim(),
+        question_ids: checked,
+        deadline_iso: new Date(document.getElementById('tq-deadline').value).toISOString(),
+        status: 'Active'
+      };
+      state.weeklyQuizzes.push({ ...payload, question_ids: checked.join(',') });
+      await postToBackend('teacherSaveQuiz', payload);
+      updateHeaderAndBadges();
+      showToast(`Weekly Quiz "${payload.title}" assigned!`, 'success');
+      renderActiveView();
+    }
+
+    async function handleTeacherAddQuestion(e) {
+      e.preventDefault();
+      const optsRaw = document.getElementById('aq-opts').value.trim();
+      const opts = optsRaw ? optsRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
+      const payload = {
+        q_id: 'Q' + String(state.questions.length + 1).padStart(2, '0'),
+        lesson_id: state.selectedLessonId || 'M0-L1',
+        topic: document.getElementById('aq-topic').value.trim(),
+        pattern_tag: document.getElementById('aq-tag').value.trim(),
+        q_type: document.getElementById('aq-type').value,
+        question_en: document.getElementById('aq-en').value.trim(),
+        question_mm: document.getElementById('aq-mm').value.trim(),
+        code_block: document.getElementById('aq-code').value,
+        options: opts,
+        correct_answer: document.getElementById('aq-ans').value.trim(),
+        accept_variants: [document.getElementById('aq-ans').value.trim()],
+        hint_mm: document.getElementById('aq-hint').value.trim(),
+        explanation_mm: document.getElementById('aq-exp').value.trim()
+      };
+      state.questions.push(payload);
+      await postToBackend('teacherAddQuestion', payload);
+      showToast(`Question ${payload.q_id} added to Question Bank!`, 'success');
+      e.target.reset();
+    }
+
+    async function handleTeacherAddLesson(e) {
+      e.preventDefault();
+      const py = document.getElementById('al-py').value;
+      const payload = {
+        lesson_id: 'L-' + (state.lessons.length + 1),
+        module: document.getElementById('al-mod').value.trim(),
+        track: document.getElementById('al-track').value.trim(),
+        order_num: state.lessons.length + 1,
+        title_en: document.getElementById('al-en').value.trim(),
+        title_mm: document.getElementById('al-mm').value.trim(),
+        visual_type: document.getElementById('al-vis').value,
+        summary_mm: document.getElementById('al-mm').value.trim(),
+        explanation_md: document.getElementById('al-exp').value.trim(),
+        analogy_mm: document.getElementById('al-analogy').value.trim(),
+        pseudocode_example: document.getElementById('al-pseudo').value,
+        python_example: py,
+        starter_code: py
+      };
+      state.lessons.push(payload);
+      await postToBackend('teacherAddLesson', payload);
+      showToast(`Lesson "${payload.title_en}" added!`, 'success');
+      e.target.reset();
+    }
+
+    async function clearGasCache() {
+      if (state.mode !== 'live') {
+        showToast('Cache refresh applies when connected to Google Apps Script.', 'info');
+        return;
+      }
+      await postToBackend('teacherClearCache', {});
+      await manualSync();
+    }
+
+    // ========================================================================
+    // LOCAL GAMIFICATION & ADAPTIVE MASTERY HELPERS
+    // ========================================================================
+    function addLocalXp(delta) {
+      state.profile.xp = Number(state.profile.xp || 0) + delta;
+      state.profile.level = Math.floor(state.profile.xp / 200) + 1;
+      const ranks = [
+        'Code Explorer', 'Logic Apprentice', 'Pseudocode Scout', 'Syntax Knight',
+        'Bug Hunter', 'Loop Master', 'Function Wizard', 'Python Architect'
+      ];
+      state.profile.rank_title = ranks[Math.min(state.profile.level - 1, ranks.length - 1)];
+      saveLocalDemoData();
+    }
+
+    function applyLocalMasteryUpdate(attempts) {
+      const map = {};
+      state.mastery.forEach(m => { map[m.pattern_tag] = m; });
+
+      attempts.forEach(att => {
+        const tag = att.pattern_tag || 'general';
+        if (!map[tag]) {
+          map[tag] = {
+            pattern_tag: tag,
+            topic: att.topic || 'General',
+            mastery_score: 50,
+            attempts: 0,
+            wrong_count: 0,
+            consecutive_correct: 0,
+            status: 'Learning',
+            last_practiced_iso: new Date().toISOString()
+          };
+        }
+        const r = map[tag];
+        r.attempts += 1;
+        r.last_practiced_iso = new Date().toISOString();
+        if (att.is_correct) {
+          r.mastery_score = Math.min(100, r.mastery_score + 15);
+          r.consecutive_correct += 1;
+        } else {
+          r.mastery_score = Math.max(0, r.mastery_score - 20);
+          r.wrong_count += 1;
+          r.consecutive_correct = 0;
+        }
+        if (r.mastery_score >= 80 && r.consecutive_correct >= 3) r.status = 'Mastered';
+        else if (r.mastery_score < 65 || (r.wrong_count > 0 && r.consecutive_correct < 3)) r.status = 'Needs Practice';
+        else r.status = 'Learning';
+      });
+
+      state.mastery = Object.values(map);
+      saveLocalDemoData();
+    }
+
+    // ========================================================================
+    // UTILITIES (MARKDOWN, ESCAPING, DEADLINE FORMATTER)
+    // ========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatSimpleMarkdown(text) {
+      const safe = escapeHtml(text || '');
+      return safe
+        .split('\n')
+        .map(line => {
+          if (line.startsWith('### ')) {
+            return `<h4 class="text-sm font-extrabold text-slate-900 dark:text-white pt-2">${line.slice(4)}</h4>`;
+          }
+          const formatted = line
+            .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')
+            .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 text-xs font-mono">$1</code>');
+          if (line.startsWith('- ')) {
+            return `<div class="flex items-start gap-2 pl-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 shrink-0"></span><span>${formatted.slice(2)}</span></div>`;
+          }
+          return formatted ? `<p>${formatted}</p>` : '';
+        })
+        .join('');
+    }
+
+    function formatDeadlineInfo(iso) {
+      if (!iso) return { label: 'No Deadline', dateText: 'Flexible', overdue: false };
+      const d = new Date(iso);
+      const diffMs = d.getTime() - Date.now();
+      const dateText = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      if (diffMs <= 0) return { label: 'Overdue', dateText, overdue: true };
+      const days = Math.floor(diffMs / 86400000);
+      const hrs = Math.floor((diffMs % 86400000) / 3600000);
+      const label = days > 0 ? `${days}d ${hrs}h left` : `${Math.max(1, hrs)}h left`;
+      return { label, dateText, overdue: false };
+    }
+
+    // ========================================================================
+    // BUILT-IN DEMO SEED DATA (MIRRORS Code.gs — ZERO EMOJIS)
+    // ========================================================================
+    function saveLocalDemoData() {
+      if (state.mode !== 'demo') return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.LOCAL_DB, JSON.stringify({
+          profile: state.profile,
+          lessons: state.lessons,
+          flashcards: state.flashcards,
+          questions: state.questions,
+          weeklyQuizzes: state.weeklyQuizzes,
+          mastery: state.mastery,
+          submissions: state.submissions
+        }));
+      } catch (e) {}
+    }
+
+    function loadOrInitLocalDemoData() {
+      const saved = localStorage.getItem(STORAGE_KEYS.LOCAL_DB);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          Object.assign(state, parsed);
+          return;
+        } catch (e) {}
+      }
+
+      const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString();
+      state.lessons = [
+        {
+          lesson_id: 'M0-L1', module: 'Module 0: Foundation', track: 'Python', order_num: 1,
+          title_en: 'Variables & Memory Boxes', title_mm: 'Variable ဆိုတာဘာလဲ (Memory သေတ္တာလေးများ)',
+          visual_type: 'variable_box',
+          summary_mm: 'ကွန်ပျူတာထဲမှာ Data တွေကို ယာယီသိမ်းထားတဲ့ နာမည်ကပ်ထားတဲ့ သေတ္တာလေးတွေကို Variable လို့ခေါ်တယ်။',
+          explanation_md: '### Variable ဆိုတာဘာလဲ?\nA **variable** is a named location in a computer\'s memory that can store one item of data. Program run နေစဉ်အတွင်း သူ့ထဲက Data ကို ပြောင်းလဲလို့ရတယ်။\n### Variable နာမည်ပေးစည်းမျဉ်း (Identifier Rules)\n- စကားလုံးတလုံးတည်း ဖြစ်ရမယ် (**Space မပါရ**)\n- **ဂဏန်း သို့မဟုတ် Symbol နဲ့ မစရ** (`score1` Valid, `1score` Invalid)\n- Python **Reserved Keywords** (`if`, `else`, `for`, `while`, `class`, `print`) ကို နာမည်မပေးရ',
+          analogy_mm: 'နာမည်ကပ်ထားတဲ့ ဖိနပ်သေတ္တာတလုံးလိုပဲ။ သေတ္တာအပြင်မှာ `score` လို့ ရေးကပ်ထားပြီး အထဲမှာ `10` ထည့်ထားမယ်။ နောက်မှ `25` ပြောင်းထည့်လို့ရတယ်။',
+          pseudocode_example: 'score <- 10\nname <- "Arun"\nscore <- 25\nOUTPUT name, score',
+          python_example: 'score = 10\nname = "Arun"\nscore = 25\nprint(name, score)',
+          starter_code: '# Change score and click Run Python\nname = "Alex"\nscore = 10\nscore = score + 5\nprint("Player:", name)\nprint("New Score:", score)'
+        },
+        {
+          lesson_id: 'M0-L2', module: 'Module 0: Foundation', track: 'Python', order_num: 2,
+          title_en: 'Input, Output & Math Operators', title_mm: 'အသွင်း၊ အထုတ် နဲ့ သင်္ချာတွက်ချက်ခြင်း',
+          visual_type: 'io_machine',
+          summary_mm: 'User ဆီက Data ယူတာ (Input)၊ Screen ပေါ်ပြတာ (Output) နဲ့ သင်္ချာတွက်တာ (+, -, *, /) တွေကို လေ့လာမယ်။',
+          explanation_md: '### Input & Output\n- **Output (`print`)**: Screen ပေါ်ကို အဖြေထုတ်ပေးတာ။\n- **Input (`input`)**: User ရိုက်ထည့်တဲ့ Data ကို လက်ခံပြီး Variable ထဲ သိမ်းတာ။\n### Arithmetic Operators\n- `+` Addition | `-` Subtraction | `*` Multiplication | `/` Division',
+          analogy_mm: 'Input က ဖျော်ရည်ဖျော်စက်ထဲ အသီးထည့်တာ၊ Process က ကြိတ်စက်လည်တာ၊ Output က ဖန်ခွက်ထဲ ဖျော်ရည်ထွက်လာတာပဲ။',
+          pseudocode_example: 'INPUT num1\nINPUT num2\nanswer <- num1 + num2\nOUTPUT "Total:", answer',
+          python_example: 'num1 = int(input("Number 1: "))\nnum2 = int(input("Number 2: "))\nanswer = num1 + num2\nprint("Total:", answer)',
+          starter_code: 'days = 2\nhours = days * 24\nminutes = hours * 60\nprint("Total minutes:", minutes)'
+        },
+        {
+          lesson_id: 'U1.1-L1', module: 'Unit 1.1: Pseudocode', track: 'Stage 8 Book', order_num: 3,
+          title_en: 'What is Pseudocode?', title_mm: 'Pseudocode ဆိုတာဘာလဲ (Program ဒီဇိုင်းဆွဲခြင်း)',
+          visual_type: 'flowchart_bridge',
+          summary_mm: 'Pseudocode ဆိုတာ တကယ့် Coding မရေးခင် အင်္ဂလိပ်စာလို အကြမ်းရေးဆွဲတဲ့ Language-independent ဒီဇိုင်းနည်းလမ်းပါ။',
+          explanation_md: '### Programming Constructs ၃ မျိုး\n- **Sequence**: အပေါ်ကနေအောက် တကြောင်းချင်း အစဉ်လိုက် Run တာ\n- **Selection**: အခြေအနေ (Condition) စစ်ပြီး ရွေးချယ် Run တာ (`IF`)\n- **Iteration**: တူညီတဲ့ Code ကို အကြိမ်ကြိမ် ထပ်လုပ်တာ (Loop)',
+          analogy_mm: 'စာစီစာကုံး မရေးခင် မှတ်စုအကြမ်း (Outline) အရင်ချရေးတာနဲ့ တူတယ်။',
+          pseudocode_example: 'OUTPUT "What is your name?"\nINPUT name\nOUTPUT "Hello", name',
+          python_example: 'name = input("What is your name? ")\nprint("Hello", name)',
+          starter_code: 'animal = "Panda"\nprint("I like", animal, "as well!")'
+        },
+        {
+          lesson_id: 'U1.1-L2', module: 'Unit 1.1: Pseudocode', track: 'Stage 8 Book', order_num: 4,
+          title_en: 'Concatenation & Tracing', title_mm: 'စာသားဆက်ခြင်း (Concatenation) နဲ့ Trace လိုက်ခြင်း',
+          visual_type: 'concat_train',
+          summary_mm: 'String နှစ်ခုကို ဆက်တာ (Concatenation) နဲ့ Pseudocode ကို တကြောင်းချင်း Trace လိုက်တွက်နည်း။',
+          explanation_md: '### Concatenation\n- `"Foot"` + `"ball"` = `"Football"`\n- Pseudocode မှာ `,` (comma), `+` (plus), `&` (ampersand) သုံးတယ်။\n### Quotes မေ့ရင် ဘာဖြစ်မလဲ?\n- `OUTPUT "Hello"` က စာသား Hello ထုတ်မယ်။ `OUTPUT Hello` က Variable `Hello` ထဲက တန်ဖိုးကို ထုတ်မယ်။',
+          analogy_mm: 'ရထားတွဲနှစ်တွဲကို ချိတ်ဆက်လိုက်သလို စာသားနဲ့ Variable ကို ချိတ်ဆက်တာပါ။',
+          pseudocode_example: 'value1 <- 10\nvalue2 <- value1 + 2\nvalue1 <- 100\nOUTPUT value1 - value2',
+          python_example: 'value1 = 10\nvalue2 = value1 + 2\nvalue1 = 100\nprint(value1 - value2)',
+          starter_code: 'value1 = 10\nvalue2 = value1 + 2\nvalue1 = 100\nvalue1 = value1 - value2\nprint("Final value1:", value1)'
+        },
+        {
+          lesson_id: 'U1.2-L1', module: 'Unit 1.2: Selection', track: 'Stage 8 Book', order_num: 5,
+          title_en: 'IF, ELSE & ELSEIF Selection', title_mm: 'ရွေးချယ်မှုပြုလုပ်ခြင်း (Selection Statements)',
+          visual_type: 'decision_branch',
+          summary_mm: 'အခြေအနေ (Condition) မှန်ရင် တမျိုးလုပ်၊ မှားရင် တမျိုးလုပ်တဲ့ IF / ELSEIF / ELSE တည်ဆောက်ပုံ။',
+          explanation_md: '### Selection ရဲ့ အစိတ်အပိုင်း ၃ ခု\n- **Condition**: `True` သို့မဟုတ် `False` အဖြေထွက်တဲ့ နှိုင်းယှဉ်ချက်\n- **True branch**: Condition မှန်ရင် Run မယ့် Code\n- **False branch**: Condition မှားရင် Run မယ့် Code (`ELSE`)',
+          analogy_mm: 'လမ်းခွတခုရောက်နေသလို "မိုးရွာနေလား?" မှန်ရင် ထီးဆောင်းတဲ့လမ်း၊ မှားရင် ဒီတိုင်းသွားမယ်။',
+          pseudocode_example: 'IF mark >= 80 THEN\n    OUTPUT "Gold Star"\nELSEIF mark >= 50 THEN\n    OUTPUT "Pass"\nELSE\n    OUTPUT "Try again"\nENDIF',
+          python_example: 'mark = 65\nif mark >= 80:\n    print("Gold Star")\nelif mark >= 50:\n    print("Pass")\nelse:\n    print("Try again")',
+          starter_code: 'mark = 65\nif mark >= 80:\n    print("Gold Star")\nelif mark >= 50:\n    print("Pass")\nelse:\n    print("Try again")'
+        },
+        {
+          lesson_id: 'U1.2-L2', module: 'Unit 1.2: Selection', track: 'Stage 8 Book', order_num: 6,
+          title_en: 'Boolean Operators & Precedence', title_mm: 'AND, OR, NOT နဲ့ ဦးစားပေးအစီအစဉ်',
+          visual_type: 'boolean_gates',
+          summary_mm: 'Condition နှစ်ခုကို ပေါင်းစစ်တဲ့ AND, OR, NOT စည်းမျဉ်းတွေနဲ့ Precedence အစီအစဉ်။',
+          explanation_md: '### Boolean Operators\n- **AND**: နှစ်ဖက်လုံး `True` ဖြစ်မှ `True`\n- **OR**: တဖက်ဖက် `True` ဖြစ်ရင် `True`\n- **NOT**: `True` ကို `False`၊ `False` ကို `True` ပြောင်းပြန်လှန်\n### Precedence\n1. `()` Brackets  2. `NOT`  3. `AND`  4. `OR`',
+          analogy_mm: 'AND က သော့ ၂ ချောင်းလုံးရှိမှ ပွင့်မယ့်တံခါး။ OR က ဘယ်တချောင်းဖြစ်ဖြစ် ဖွင့်လို့ရတဲ့တံခါး။',
+          pseudocode_example: 'IF (total > 90 AND total < 100) THEN\n    OUTPUT "In range"\nENDIF',
+          python_example: 'total = 97\nif total > 90 and total < 100:\n    print("In range")',
+          starter_code: 'age = 14\ncard = "yes"\nif age < 16 and card == "yes":\n    print("10% discount unlocked!")\nelse:\n    print("Standard price")'
+        },
+        {
+          lesson_id: 'U1.3-L1', module: 'Unit 1.3: Searching', track: 'Stage 8 Book', order_num: 7,
+          title_en: 'Linear Search Algorithm', title_mm: 'Linear Search (အစဉ်လိုက်ရှာဖွေခြင်း)',
+          visual_type: 'linear_search',
+          summary_mm: 'Data စာရင်းထဲမှာ ပထမဆုံးကနေ တခုချင်းစီ အစဉ်လိုက် ဖွင့်ကြည့်ရှာဖွေတဲ့ Linear Search။',
+          explanation_md: '### Linear Search အဆင့်များ\n- ပထမဆုံး Item ကနေ စကြည့်မယ်\n- တူရင် တွေ့ပြီ (Stop)!\n- မတူရင် နောက်တခုဆီရွှေ့ပြီး စာရင်းကုန်တဲ့အထိ ဆက်ရှာမယ်။',
+          analogy_mm: 'မှောက်ထားတဲ့ ဖဲချပ် ၅ ချပ်ထဲက ကိုယ်လိုချင်တဲ့ကတ်ကို ဘယ်ဘက်အစွန်ကနေ တချပ်ချင်း လှန်ကြည့်ပြီး ရှာတာနဲ့ အတူတူပဲ။',
+          pseudocode_example: 'Check item 1 -> Match?\nCheck item 2 -> Match?\nRepeat until found or end.',
+          python_example: 'items = ["cat", "rabbit", "mouse"]\nfor i in range(len(items)):\n    if items[i] == "mouse":\n        print("Found at", i + 1)\n        break',
+          starter_code: 'boxes = ["shell", "banana", "phone", "football"]\ntarget = "phone"\nfor i in range(len(boxes)):\n    print("Checking Box", i + 1, ":", boxes[i])\n    if boxes[i] == target:\n        print("FOUND in Box", i + 1)\n        break'
+        },
+        {
+          lesson_id: 'U1.4-L1', module: 'Unit 1.4: Python Conditionals', track: 'Stage 8 + W3Schools', order_num: 8,
+          title_en: 'Python if/elif/else & Common Errors', title_mm: 'Python if/elif/else နဲ့ အဖြစ်များသော Bug များ',
+          visual_type: 'concept_card',
+          summary_mm: 'Python မှာ စာလုံးအသေး keyword, Colon (:), Indentation နဲ့ Table 1.6 Common Errors များ။',
+          explanation_md: '### မမေ့ရမယ့် Python Syntax ၅ ချက်\n- `if`, `elif`, `else`, `and`, `or`, `not` အားလုံး **စာလုံးအသေး**\n- Condition အဆုံးမှာ **Colon (`:`)** အမြဲပါရမယ်\n- နှိုင်းယှဉ်ရင် `==` သုံးရမယ် (`=` မဟုတ်)\n- `if:` အောက်က Code ကို **Tab (4 spaces)** တွန်းရေးရမယ်\n- `else:` က အမြဲတမ်း နောက်ဆုံးမှာ တခုတည်းပဲ ထားရမယ်',
+          analogy_mm: 'Indentation က စာပိုဒ်ထဲက ခေါင်းစဉ်ခွဲလို ဘယ်စာကြောင်းက ဘယ် `if:` အောက်မှာပါလဲ ပြပေးတယ်။',
+          pseudocode_example: 'IF score >= 50 THEN\n    OUTPUT "Pass"\nENDIF',
+          python_example: 'score = 72\nif score >= 50:\n    print("Pass")\nelse:\n    print("Fail")',
+          starter_code: 'degrees = 230\nif degrees >= 315:\n    print("North")\nelif degrees >= 225:\n    print("West")\nelif degrees >= 135:\n    print("South")\nelif degrees >= 45:\n    print("East")\nelse:\n    print("North")'
+        },
+        {
+          lesson_id: 'U1.5-L1', module: 'Unit 1.5: Data & Types', track: 'Stage 8 + W3Schools', order_num: 9,
+          title_en: 'Data Types, Constants & Casting', title_mm: 'Data Type ၅ မျိုး၊ Constants နဲ့ Casting',
+          visual_type: 'type_caster',
+          summary_mm: 'int, float, str, bool (True/False vs "True"), Constants (UPPERCASE) နဲ့ Casting။',
+          explanation_md: '### Data Types & Constants\n- `True` (Quotes မပါ) = Boolean | `"True"` (Quotes ပါ) = String\n- **Constant**: Program run နေစဉ် တန်ဖိုးမပြောင်းရ (Python မှာ `PI = 3.14` လို ALL UPPERCASE ရေးတယ်)\n- **Casting**: `int()`, `float()`, `str()`, `bool()` (`bool(0)` နဲ့ `bool("")` က `False`)',
+          analogy_mm: 'Variable က ဖွင့်လိုက်ပိတ်လိုက်လုပ်လို့ရတဲ့ သေတ္တာ။ Constant က သော့ခတ်ထားတဲ့ ဖန်သေတ္တာ။',
+          pseudocode_example: 'constant PI = 3.14\narea <- PI * r * r',
+          python_example: 'PI = 3.14\nr = 5\nprint("Area:", PI * r * r)',
+          starter_code: 'PI = 3.14\nradius = 5\nprint("Area:", PI * radius * radius)\nprint("bool(0):", bool(0))\nprint("bool(\'FALSE\'):", bool("FALSE"))'
+        },
+        {
+          lesson_id: 'PY-L1', module: 'Python Track: Loops', track: 'W3Schools Python', order_num: 10,
+          title_en: 'For Loops & While Loops', title_mm: 'အကြိမ်ကြိမ် ထပ်လုပ်ခြင်း (For & While Loops)',
+          visual_type: 'concept_card',
+          summary_mm: 'Code တခုကို အလိုအလျောက် အကြိမ်ကြိမ် ထပ် Run ပေးတဲ့ `for` loop နဲ့ `while` loop။',
+          explanation_md: '### Iteration (Loops)\n- **`for` loop**: အကြိမ်ရေ အတိအကျသိတဲ့အခါ သုံးတယ် (`range(5)` = 0,1,2,3,4)\n- **`while` loop**: Condition မှန်နေသရွေ့ ဆက်ပတ်တယ်\n- `break` (ရပ်ထွက်) | `continue` (ဒီတပတ်ကျော်)',
+          analogy_mm: '`for` loop က "ကွင်း ၅ ပတ်ပြေးပါ"၊ `while` loop က "မမောမချင်း ဆက်ပြေးပါ"။',
+          pseudocode_example: 'FOR i <- 1 TO 5\n    OUTPUT i\nNEXT i',
+          python_example: 'for i in range(1, 6):\n    print("Lap", i)',
+          starter_code: 'for i in range(1, 6):\n    print("2 x", i, "=", 2 * i)'
+        },
+        {
+          lesson_id: 'U1.6-L1', module: 'Unit 1.6: Libraries & Functions', track: 'Stage 8 + W3Schools', order_num: 11,
+          title_en: 'Functions & Python Libraries', title_mm: 'Functions (def) နဲ့ Libraries (math, random)',
+          visual_type: 'io_machine',
+          summary_mm: 'Function (`def`), Parameter, `return` နဲ့ `import math`, `import random` သုံးနည်း။',
+          explanation_md: '### Functions & Libraries\n- **Function**: `def` နဲ့ ဖန်တီးပြီး `return` နဲ့ တန်ဖိုးပြန်ပို့ပေးတယ်\n- **`import math`**: `math.floor()` (အောက်ချ), `math.ceil()` (အပေါ်တင်), `math.pi`\n- **`import random`**: `random.randint(1, 6)`',
+          analogy_mm: 'Program Library က ကျောင်းစာကြည့်တိုက်က စာအုပ်ငှားသုံးသလို တခြားသူရေးပြီးသား Code ကို `import` နဲ့ ခေါ်သုံးတာပါ။',
+          pseudocode_example: 'FUNCTION square(s)\n    RETURN s * s\nENDFUNCTION',
+          python_example: 'import math\ndef square(s):\n    return s * s\nprint(square(5), math.ceil(3.1))',
+          starter_code: 'import math\nimport random\nprint("Floor 4.9:", math.floor(4.9))\nprint("Ceil 4.1:", math.ceil(4.1))\nprint("Dice roll:", random.randint(1, 6))'
+        },
+        {
+          lesson_id: 'PY-L2', module: 'Python Track: Collections', track: 'W3Schools Python', order_num: 12,
+          title_en: 'Lists & Dictionaries', title_mm: 'Lists [] နဲ့ Dictionaries {}',
+          visual_type: 'concept_card',
+          summary_mm: 'Data အများကြီးကို Index 0 ကစပြီးသိမ်းတဲ့ List `[]` နဲ့ Key-Value သိမ်းတဲ့ Dictionary `{}`။',
+          explanation_md: '### Lists & Dictionaries\n- **List**: `fruits = ["apple", "banana"]` — Index က `0` ကနေ အမြဲစတယ်!\n- **Dictionary**: `hero = {"name": "Zara", "hp": 100}` — Key နဲ့ Value တွဲသိမ်းတယ်။',
+          analogy_mm: 'List က နံပါတ် 0, 1, 2 တပ်ထားတဲ့ Locker တန်း။ Dictionary က စကားလုံးရှာရင် အဓိပ္ပာယ်ထွက်တဲ့ အဘိဓာန်။',
+          pseudocode_example: 'ARRAY fruits[2]\nfruits[0] <- "apple"',
+          python_example: 'fruits = ["apple", "banana"]\nfruits.append("mango")\nprint(fruits[0], len(fruits))',
+          starter_code: 'inventory = ["sword", "shield", "potion"]\ninventory.append("map")\nfor item in inventory:\n    print("Item:", item)'
+        },
+        {
+          lesson_id: 'PY-L3', module: 'Python Boss Tier: OOP', track: 'W3Schools Python', order_num: 13,
+          title_en: 'Classes & Objects (OOP Intro)', title_mm: 'Class နဲ့ Object အခြေခံ',
+          visual_type: 'oop_blueprint',
+          summary_mm: 'Class (ပုံစံခွက်) နဲ့ Object (တကယ့်အရာဝတ္ထု)၊ `__init__`, `self` နဲ့ Methods များ။',
+          explanation_md: '### Object-Oriented Programming\n- **Class**: Blueprint / ပုံစံခွက်\n- **Object**: Class ကနေ ဆောက်လိုက်တဲ့ တကယ့် Instance\n- **`__init__`**: Object အသစ်ဆောက်တိုင်း Auto run တဲ့ Setup method',
+          analogy_mm: 'Class က မုန့်ဖုတ်ပုံစံခွက် (Cookie Cutter)၊ Object တွေက အဲဒီခွက်နဲ့ ဖိထုတ်လိုက်တဲ့ မုန့်တခုချင်းစီ။',
+          pseudocode_example: 'CLASS Player\n    name, hp\nENDCLASS',
+          python_example: 'class Player:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\np1 = Player("Arun", 100)\nprint(p1.name, p1.hp)',
+          starter_code: 'class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n    def status(self):\n        print(self.name, "Battery:", self.battery, "%")\n\nb1 = Robot("PyBot", 95)\nb1.status()'
+        }
+      ];
+
+      state.flashcards = [
+        { card_id: 'FC01', module: 'Module 0', term_en: 'Variable', definition_en: 'A named location in computer memory that stores one item of data which can change.', definition_mm: 'Program run နေစဉ် တန်ဖိုးပြောင်းလဲနိုင်တဲ့ နာမည်ပေးထားသော Memory နေရာ။', code_snippet: 'score = 10' },
+        { card_id: 'FC02', module: 'Module 0', term_en: 'Identifier', definition_en: 'The name given to a variable, constant, or sub-routine.', definition_mm: 'Variable, Constant သို့မဟုတ် Function ကို ပေးထားတဲ့ နာမည်။', code_snippet: 'user_name = "Zara"' },
+        { card_id: 'FC03', module: 'Unit 1.1', term_en: 'Pseudocode', definition_en: 'Language-independent program design written in everyday English-like statements.', definition_mm: 'Programming language တခုခုအပေါ် မမှီခိုဘဲ Program ဒီဇိုင်းဆွဲတဲ့ အကြမ်းရေးနည်း။', code_snippet: 'INPUT name\nOUTPUT "Hi", name' },
+        { card_id: 'FC04', module: 'Unit 1.1', term_en: 'Concatenation', definition_en: 'Joining two or more strings together to make one string.', definition_mm: 'စာသား (String) နှစ်ခု သို့မဟုတ် အထက်ကို ပေါင်းဆက်ခြင်း။', code_snippet: '"Foot" + "ball"' },
+        { card_id: 'FC05', module: 'Unit 1.2', term_en: 'Boolean Precedence', definition_en: 'Order Boolean operators run: Brackets () -> NOT -> AND -> OR.', definition_mm: 'Boolean Operator တွေ အရင်တွက်မယ့် အစီအစဉ်: () -> NOT -> AND -> OR။', code_snippet: 'NOT -> AND -> OR' },
+        { card_id: 'FC06', module: 'Unit 1.3', term_en: 'Linear Search', definition_en: 'Checking items one by one in order from the start until found or list ends.', definition_mm: 'စာရင်းအစကနေ တခုချင်းစီ အစဉ်လိုက် တွေ့တဲ့အထိ (သို့) ကုန်တဲ့အထိ ရှာဖွေခြင်း။', code_snippet: 'Check pos 1 -> 2 -> 3' },
+        { card_id: 'FC07', module: 'Unit 1.4', term_en: 'Indentation', definition_en: 'Spaces/Tab at the start of a line showing which code belongs inside an if/loop/def.', definition_mm: 'Code ဘယ် Block ထဲမှာ ပါဝင်နေလဲဆိုတာ Python ကို ပြောပြတဲ့ ရှေ့က Tab/Space။', code_snippet: 'if ok:\n    print("Inside")' },
+        { card_id: 'FC08', module: 'Unit 1.5', term_en: 'Constant', definition_en: 'A named memory location whose value cannot change while the program runs.', definition_mm: 'Program run နေစဉ် တန်ဖိုးမပြောင်းလဲရတဲ့ Memory နေရာ (Python မှာ စာလုံးကြီးရေး)။', code_snippet: 'PI = 3.14' },
+        { card_id: 'FC09', module: 'Unit 1.5', term_en: 'Casting', definition_en: 'Converting data from one data type to another (int, float, str, bool).', definition_mm: 'Data ကို Type တမျိုးကနေ နောက်တမျိုးသို့ ပြောင်းလဲခြင်း။', code_snippet: 'int("25") -> 25' },
+        { card_id: 'FC10', module: 'Unit 1.6', term_en: 'Program Library', definition_en: 'A collection of pre-written, tested sub-routines you can import and reuse.', definition_mm: 'အသင့်ရေးပြီးသား Function တွေကို import လုပ်ပြီး ပြန်သုံးနိုင်တဲ့ စုစည်းမှု။', code_snippet: 'import math' },
+        { card_id: 'FC11', module: 'Python OOP', term_en: 'Class vs Object', definition_en: 'Class is the blueprint; Object is a real instance created from that class.', definition_mm: 'Class က ပုံစံခွက် (Blueprint)၊ Object က အဲဒီပုံစံခွက်နဲ့ ဆောက်ထားတဲ့ တကယ့်အရာဝတ္ထု။', code_snippet: 'p1 = Player("Arun")' }
+      ];
+
+      state.questions = [
+        { q_id: 'Q01', topic: 'Variables', pattern_tag: 'var_naming', q_type: 'mcq', question_en: 'Which of the following is a VALID variable identifier in Python?', question_mm: 'Python မှာ တရားဝင် (Valid) ဖြစ်တဲ့ Variable နာမည်က ဘယ်ဟာလဲ?', code_block: '', options: ['1st_score', 'my score', 'total_score', 'if'], correct_answer: 'total_score', accept_variants: [], hint_mm: 'Space မပါရ၊ ဂဏန်းနဲ့မစရ၊ Keyword မဖြစ်ရ။', explanation_mm: 'total_score မှာ underscore (_) သုံးထားပြီး စာလုံးနဲ့စတာကြောင့် Valid ဖြစ်တယ်။' },
+        { q_id: 'Q02', topic: 'Operators', pattern_tag: 'math_operators', q_type: 'fill_blank', question_en: 'Type the Python operator symbol used for MULTIPLICATION:', question_mm: 'Python မှာ မြှောက် (Multiplication) ဖို့ သုံးတဲ့ Symbol ကို ရိုက်ထည့်ပါ:', code_block: 'total = price ___ quantity', options: [], correct_answer: '*', accept_variants: ['*'], hint_mm: 'Keyboard ပေါ်က ကြယ်ပွင့်ပုံလေး (Shift + 8)။', explanation_mm: 'Computing မှာ မြှောက်ဖို့ * နဲ့ စားဖို့ / ကို သုံးပါတယ်။' },
+        { q_id: 'Q03', topic: 'Pseudocode', pattern_tag: 'variable_tracing', q_type: 'predict_output', question_en: 'Trace line by line. What is the final value of `answer`?', question_mm: 'တကြောင်းချင်းတွက်ကြည့်ပါ။ နောက်ဆုံး `answer` တန်ဖိုးက ဘယ်လောက်လဲ?', code_block: 'a <- 10\nb <- a + 5\na <- 4\nanswer <- b - a', options: [], correct_answer: '11', accept_variants: ['11'], hint_mm: 'b တွက်တုန်းက a=10 မို့ b=15 ဖြစ်ပြီး နောက်မှ a=4 ပြောင်းသွားတယ်။', explanation_mm: 'b=15, a=4 ဖြစ်သွားလို့ 15 - 4 = 11 ပါ။' },
+        { q_id: 'Q04', topic: 'Python Conditionals', pattern_tag: 'assign_vs_compare', q_type: 'code_fix', question_en: 'Fix line 2 so it properly checks if value equals 10:', question_mm: 'Line 2 မှာ မှားနေတဲ့ Operator ကို ပြင်ပြီး Line 2 တကြောင်းလုံး ပြန်ရိုက်ပါ:', code_block: 'value = 10\nif value = 10:\n    print("Ten!")', options: [], correct_answer: 'if value == 10:', accept_variants: ['if value==10:'], hint_mm: 'နှိုင်းယှဉ်တဲ့အခါ `=` နှစ်ခု (`==`) သုံးရတယ်။', explanation_mm: '`=` က Assignment၊ `==` က Comparison ဖြစ်လို့ `if value == 10:` လို့ ရေးရမယ်။' },
+        { q_id: 'Q05', topic: 'Python Conditionals', pattern_tag: 'missing_colon', q_type: 'code_fix', question_en: 'Spot and fix the syntax error in this Python if line:', question_mm: 'ဒီ Python if စာကြောင်းမှာ ကျန်ခဲ့တဲ့ Syntax ကို ဖြည့်ပြီး ပြန်ရိုက်ပါ:', code_block: 'if data == 30\n    print("Matched")', options: [], correct_answer: 'if data == 30:', accept_variants: ['if data==30:'], hint_mm: 'Condition အဆုံးမှာ Colon (`:`) ကျန်ခဲ့တယ်။', explanation_mm: 'Python မှာ `if`, `elif`, `else` စာကြောင်းတိုင်းရဲ့ အဆုံးမှာ `:` ပါရမယ်။' },
+        { q_id: 'Q06', topic: 'Python Conditionals', pattern_tag: 'elif_syntax', q_type: 'fill_blank', question_en: 'Fill in the Python keyword used for ELSEIF:', question_mm: 'Python မှာ ELSEIF အတွက် သုံးတဲ့ Keyword ကို ရိုက်ထည့်ပါ:', code_block: 'if score >= 80:\n    print("Gold")\n_____ score >= 50:\n    print("Pass")', options: [], correct_answer: 'elif', accept_variants: ['elif'], hint_mm: '`else if` မဟုတ်ဘူး — စာလုံး ၄ လုံးတည်းပါ။', explanation_mm: 'Python မှာ ELSEIF ကို `elif` လို့ ရေးပါတယ်။' },
+        { q_id: 'Q07', topic: 'Boolean Logic', pattern_tag: 'bool_precedence', q_type: 'mcq', question_en: 'Without brackets, which Boolean operator runs FIRST?', question_mm: 'ကွင်းစကွင်းပိတ် `()` မပါတဲ့အခါ ဘယ် Boolean Operator က အရင်ဆုံး Run လဲ?', code_block: '', options: ['OR', 'AND', 'NOT', 'Random order'], correct_answer: 'NOT', accept_variants: [], hint_mm: 'Precedence: () -> ___ -> AND -> OR', explanation_mm: 'NOT က AND နဲ့ OR ထက် ဦးစားပေးအဆင့် ပိုမြင့်တယ်။' },
+        { q_id: 'Q08', topic: 'Data Types', pattern_tag: 'bool_quotes', q_type: 'mcq', question_en: 'What is the data type of `"True"` (with quotation marks)?', question_mm: 'Quotation marks ပါနေတဲ့ `"True"` ရဲ့ Data Type က ဘာလဲ?', code_block: 'x = "True"', options: ['Boolean', 'String', 'Integer', 'Float'], correct_answer: 'String', accept_variants: [], hint_mm: 'Quotes ("") ထဲထည့်ရင် ဘာပဲဖြစ်ဖြစ် စာသားဖြစ်သွားတယ်။', explanation_mm: 'Quotes မပါတဲ့ `True` မှ Boolean ဖြစ်ပြီး `"True"` က String ပါ။' },
+        { q_id: 'Q09', topic: 'Libraries', pattern_tag: 'math_floor_ceil', q_type: 'predict_output', question_en: 'What value does `math.ceil(3.1)` return?', question_mm: '`math.ceil(3.1)` က ဘယ်ဂဏန်းကို Return ပြန်ပေးမလဲ?', code_block: 'import math\nprint(math.ceil(3.1))', options: [], correct_answer: '4', accept_variants: ['4'], hint_mm: 'Ceiling ဆိုတာ အပေါ်ကို Round UP တင်ပေးတာပါ။', explanation_mm: '`math.ceil(3.1)` က နောက်ထပ်ကိန်းပြည့် `4` ကို ပြန်ပေးတယ်။' },
+        { q_id: 'Q10', topic: 'OOP', pattern_tag: 'oop_class_init', q_type: 'fill_blank', question_en: 'What special method runs automatically when creating a new Python object?', question_mm: 'Python Class မှာ Object အသစ်ဆောက်တိုင်း အလိုအလျောက် Run တဲ့ Method နာမည်က ဘာလဲ?', code_block: 'class Player:\n    def ______(self, name):\n        self.name = name', options: [], correct_answer: '__init__', accept_variants: ['__init__'], hint_mm: 'Initialize ရဲ့ အတိုကောက် — ရှေ့နောက် underscore ၂ ခုစီပါတယ်။', explanation_mm: 'Python Class Constructor ကို `__init__` လို့ ရေးပါတယ်။' }
+      ];
+
+      state.weeklyQuizzes = [
+        {
+          quiz_id: 'WQ-01',
+          title: 'Week 1: Variables, Pseudocode & Python Syntax',
+          description_mm: 'Module 0 နဲ့ Unit 1.1–1.4 အခြေခံတွေကို စစ်မယ့် အပတ်စဉ် Quiz ပါ။ Deadline မတိုင်ခင်ဖြေရင် 2x XP ရမယ်!',
+          question_ids: 'Q01,Q02,Q03,Q04,Q05,Q06',
+          deadline_iso: nextWeek,
+          status: 'Active'
+        }
+      ];
+
+      // Seed 2 initial mastery records so Weak-Spot Radar is immediately visible in Demo
+      state.mastery = [
+        { pattern_tag: 'missing_colon', topic: 'Python Conditionals', mastery_score: 35, attempts: 3, wrong_count: 2, consecutive_correct: 0, status: 'Needs Practice', last_practiced_iso: new Date().toISOString() },
+        { pattern_tag: 'assign_vs_compare', topic: 'Python Conditionals', mastery_score: 55, attempts: 2, wrong_count: 1, consecutive_correct: 1, status: 'Needs Practice', last_practiced_iso: new Date().toISOString() },
+        { pattern_tag: 'var_naming', topic: 'Variables', mastery_score: 90, attempts: 4, wrong_count: 0, consecutive_correct: 3, status: 'Mastered', last_practiced_iso: new Date().toISOString() }
+      ];
+      state.submissions = [];
+      saveLocalDemoData();
+    }
+  </script>
+</body>
+</html>
